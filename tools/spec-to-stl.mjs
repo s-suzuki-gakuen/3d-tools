@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+// 部品データ(JSON)から STL を作るコマンド（ブラウザなしで使える）
+//
+// 使い方:
+//   node tools/spec-to-stl.mjs part.json                 → part.stl
+//   node tools/spec-to-stl.mjs part.json out.stl D=12 H=8 → 寸法を上書きして出力
+//
+// 必要: npm install（@jscad/modeling）
+import { readFileSync, writeFileSync } from 'node:fs';
+import * as jscadNs from '@jscad/modeling';
+const jscad = jscadNs.default ?? jscadNs;
+// docs/mesh.js（ブラウザと共通の、すき間のないメッシュ化とSTL書き出し）
+import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url);
+const meshPath = ['../docs/mesh.js', './mesh.js'].map(p => new URL(p, import.meta.url)).find(u => existsSync(u));
+const mesh = require(fileURLToPath(meshPath));
+
+export function buildGeometry(spec, overrides = {}) {
+  const values = {};
+  for (const p of spec.params) values[p.id] = p.default;
+  Object.assign(values, overrides);
+  const fn = new Function('p', 'jscad', '"use strict";\n' + spec.code);
+  let out = fn(Object.freeze(values), jscad);
+  if (Array.isArray(out)) {
+    out = out.flat(Infinity);
+    out = out.length === 1 ? out[0] : jscad.booleans.union(...out);
+  }
+  if (!out || !jscad.geometries.geom3.isA(out)) throw new Error('code が立体（geom3）を返しませんでした');
+  return { geom: out, values };
+}
+
+export function toTriangles(geom) {
+  return mesh.watertightTriangles(jscad.geometries.geom3.toPolygons(geom));
+}
+
+export function toBinarySTL(geom, name = 'part') {
+  const tris = toTriangles(geom);
+  return { buffer: Buffer.from(mesh.binarySTL(tris, name)), triangles: tris.length };
+}
+
+/** すべての辺がちょうど2つの三角形で共有されているか（＝すき間のない立体か） */
+export const isWatertight = (tris) => mesh.isWatertight(tris);
+
+export function describe(geom) {
+  const [[x0, y0, z0], [x1, y1, z1]] = jscad.measurements.measureBoundingBox(geom);
+  const r = (n) => Math.round(n * 100) / 100;
+  return { size: [r(x1 - x0), r(y1 - y0), r(z1 - z0)], volume_cm3: r(jscad.measurements.measureVolume(geom) / 1000) };
+}
+
+// コマンドとして実行されたとき
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const [, , specPath, ...rest] = process.argv;
+  if (!specPath) { console.error('使い方: node tools/spec-to-stl.mjs part.json [out.stl] [ID=値 ...]'); process.exit(1); }
+  const spec = JSON.parse(readFileSync(specPath, 'utf8'));
+  let outPath = specPath.replace(/\.json$/i, '') + '.stl';
+  const overrides = {};
+  for (const a of rest) {
+    const m = a.match(/^([A-Za-z_]\w*)=(-?[\d.]+)$/);
+    if (m) overrides[m[1]] = parseFloat(m[2]); else outPath = a;
+  }
+  const { geom, values } = buildGeometry(spec, overrides);
+  const { buffer, triangles } = toBinarySTL(geom, spec.id || 'part');
+  writeFileSync(outPath, buffer);
+  const d = describe(geom);
+  console.log(`${spec.name}: ${outPath}`);
+  console.log(`  寸法: ${Object.entries(values).map(([k, v]) => `${k}=${v}`).join(' ')}`);
+  console.log(`  外形 ${d.size.join(' × ')} mm / 体積 ${d.volume_cm3} cm³ / 三角形 ${triangles}`);
+  if (!isWatertight(toTriangles(geom))) console.log('  注意: メッシュにすき間があります（スライサーの自動修復を使ってください）');
+}

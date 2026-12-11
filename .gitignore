@@ -1,0 +1,5 @@
+node_modules/
+skills/photo-to-stl/scripts/node_modules/
+*.stl
+!examples/*.stl
+.DS_Store

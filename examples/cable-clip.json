@@ -1,0 +1,20 @@
+{
+  "format": "photo2stl/part@1",
+  "id": "cable-clip",
+  "name": "ケーブルクリップ（片側ネジ止め）",
+  "description": "ケーブルやパイプを壁に固定するC型のクリップ。AIが作る部品データの見本です。",
+  "photosNote": "見本データ。爪の開口部はケーブル径の約70%で、パチンとはめ込む想定です。",
+  "params": [
+    { "id": "d", "label": "ケーブルの太さ", "default": 8, "min": 2, "max": 40, "unit": "mm", "hint": "ノギスでケーブルの直径を測る" },
+    { "id": "w", "label": "クリップの幅", "default": 10, "min": 3, "max": 50, "unit": "mm", "hint": "ケーブルの長さ方向の幅" },
+    { "id": "t", "label": "肉厚", "default": 2, "min": 1.2, "max": 6, "step": 0.1, "unit": "mm", "hint": "1.6〜2.4がしなりやすく丈夫" },
+    { "id": "L", "label": "ネジ止め部の長さ", "default": 12, "min": 6, "max": 40, "unit": "mm", "hint": "リングの横から先端まで" },
+    { "id": "h", "label": "ネジ穴の直径", "default": 3.5, "min": 0, "max": 8, "unit": "mm", "hint": "ネジ径＋0.3〜0.5" }
+  ],
+  "drawing": {
+    "viewBox": "0 0 400 260",
+    "svg": "<path class=\"part\" d=\"M112 70 A55 55 0 1 0 168 70 L160 82 A42 42 0 1 1 120 82 Z\"/><rect class=\"part\" x=\"140\" y=\"167\" width=\"170\" height=\"13\"/><line class=\"hidden\" x1=\"250\" y1=\"167\" x2=\"250\" y2=\"180\"/><line class=\"hidden\" x1=\"262\" y1=\"167\" x2=\"262\" y2=\"180\"/><line class=\"center\" x1=\"140\" y1=\"55\" x2=\"140\" y2=\"195\"/><line class=\"dim\" x1=\"98\" y1=\"125\" x2=\"182\" y2=\"125\"/><text class=\"lbl\" x=\"140\" y=\"118\">d</text><line class=\"ext\" x1=\"195\" y1=\"180\" x2=\"195\" y2=\"220\"/><line class=\"ext\" x1=\"310\" y1=\"180\" x2=\"310\" y2=\"220\"/><line class=\"dim\" x1=\"195\" y1=\"213\" x2=\"310\" y2=\"213\"/><text class=\"lbl\" x=\"252\" y=\"232\">L</text><line class=\"ext\" x1=\"310\" y1=\"167\" x2=\"340\" y2=\"167\"/><line class=\"ext\" x1=\"310\" y1=\"180\" x2=\"340\" y2=\"180\"/><line class=\"dim\" x1=\"333\" y1=\"167\" x2=\"333\" y2=\"180\"/><text class=\"lbl\" x=\"346\" y=\"178\">t</text><text class=\"lbl\" x=\"256\" y=\"160\">h</text><text class=\"note\" x=\"230\" y=\"60\">w = 紙面の奥行き方向の幅</text>",
+    "anchors": { "d": [140, 145], "L": [300, 238], "t": [372, 150], "h": [256, 140], "w": [290, 85] }
+  },
+  "code": "const { circle, rectangle, cylinder } = jscad.primitives;\nconst { union, subtract } = jscad.booleans;\nconst { extrudeLinear } = jscad.extrusions;\nconst { translate, rotateX } = jscad.transforms;\nconst R = p.d / 2 + p.t;\nconst ring = subtract(\n  circle({ radius: R, segments: 96 }),\n  circle({ radius: p.d / 2, segments: 96 }),\n  rectangle({ size: [p.d * 0.7, R], center: [0, R / 2 + p.d * 0.25] })\n);\nconst tab = rectangle({ size: [R + p.L, p.t], center: [(R + p.L) / 2, -R + p.t / 2] });\nlet body = extrudeLinear({ height: p.w }, union(ring, tab));\nif (p.h > 0) {\n  const hole = translate([R + p.L / 2, -R + p.t / 2, p.w / 2], rotateX(Math.PI / 2, cylinder({ radius: p.h / 2, height: p.t * 4, segments: 48 })));\n  body = subtract(body, hole);\n}\nreturn body;"
+}

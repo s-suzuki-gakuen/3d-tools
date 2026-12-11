@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>photo2stl — 写真から部品を複製</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d232a; --muted: #6a737d; --line: #dcd9d0;
+    --accent: #d2561e; --accent-soft: #fbe9e0; --blue: #1f5fa8; --ok: #2f7d4f; --err: #b3261e;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif; line-height: 1.6; }
+  header { padding: 20px 24px 8px; max-width: 1200px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .02em; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 24px 48px; display: grid; gap: 16px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  h2 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+  h2 .no { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 14px; flex: none; }
+  .sub { color: var(--muted); font-size: 13px; margin: -4px 0 12px; }
+  button, .btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+  button:hover, .btn:hover { border-color: var(--ink); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover { filter: brightness(1.05); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* 写真 */
+  #drop { border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; text-align: center;
+    color: var(--muted); cursor: pointer; transition: .15s; }
+  #drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  #photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+  #photos figure { margin: 0; position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden;
+    border: 2px solid transparent; cursor: pointer; background: #eee; }
+  #photos figure.active { border-color: var(--accent); }
+  #photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #photos .del { position: absolute; top: 3px; right: 3px; padding: 0 6px; font-size: 12px; line-height: 18px;
+    background: rgba(0,0,0,.6); color: #fff; border: none; border-radius: 4px; }
+
+  /* テンプレート */
+  #templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .tpl { text-align: left; padding: 10px 12px; border-radius: 8px; }
+  .tpl b { display: block; font-size: 14px; }
+  .tpl small { color: var(--muted); font-size: 12px; line-height: 1.4; display: block; margin-top: 2px; }
+  .tpl.active { border-color: var(--accent); background: var(--accent-soft); }
+  details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  textarea { width: 100%; min-height: 120px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 8px 0; }
+  ol.how { font-size: 13px; padding-left: 20px; margin: 8px 0; }
+
+  /* 寸法入力 */
+  .work { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .work { grid-template-columns: 1fr; } }
+  .panel-title { font-size: 13px; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+  #drawingWrap { position: relative; border: 1px solid var(--line); border-radius: 8px; background:
+    linear-gradient(#eef3f9 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, #eef3f9 1px, #fbfcfe 1px) 0 0 / 20px 20px;
+    padding: 18px 36px 26px; }
+  #drawingWrap .stage { position: relative; }
+  #drawingWrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg .part { fill: rgba(31,95,168,.07); stroke: #1d232a; stroke-width: 2.2; }
+  svg .hidden { fill: none; stroke: #1d232a; stroke-width: 1.2; stroke-dasharray: 6 4; }
+  svg .center { fill: none; stroke: #c0392b; stroke-width: 1; stroke-dasharray: 14 3 2 3; }
+  svg .dim { stroke: var(--blue); stroke-width: 1.2; marker-start: url(#arr); marker-end: url(#arr); }
+  svg .ext { stroke: var(--blue); stroke-width: .8; opacity: .7; }
+  svg .lbl { fill: var(--blue); font-size: 15px; font-weight: 700; text-anchor: middle; font-style: italic;
+    font-family: Georgia, serif; }
+  svg .note { fill: var(--muted); font-size: 11px; }
+  .dimbox { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center;
+    background: #fff; border: 1.5px solid var(--blue); border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    font-size: 12px; z-index: 2; }
+  .dimbox label { padding: 0 4px 0 6px; color: var(--blue); font-weight: 700; font-style: italic; font-family: Georgia, serif; }
+  .dimbox input { width: 58px; border: none; outline: none; font: inherit; font-size: 13px; padding: 3px 2px;
+    text-align: right; background: transparent; }
+  .dimbox span { color: var(--muted); padding-right: 6px; font-size: 11px; }
+  .dimbox.bad { border-color: var(--err); }
+  .dimbox:focus-within { box-shadow: 0 0 0 3px rgba(31,95,168,.25); }
+  .dimbox.hl { box-shadow: 0 0 0 3px rgba(210,86,30,.35); }
+
+  #view3d { width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: 8px; background: #20262d;
+    position: relative; overflow: hidden; }
+  #view3d canvas { display: block; width: 100% !important; height: 100% !important; }
+  #view3d .tip { position: absolute; left: 8px; bottom: 6px; color: #aab4be; font-size: 11px; pointer-events: none; }
+  #bbox { font-size: 13px; margin-top: 6px; color: var(--muted); }
+  #bbox b { color: var(--ink); }
+
+  table.params { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+  table.params th, table.params td { border-bottom: 1px solid var(--line); padding: 6px 6px; text-align: left; vertical-align: middle; }
+  table.params th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  table.params td.id { font-family: Georgia, serif; font-style: italic; font-weight: 700; color: var(--blue); width: 36px; }
+  table.params input { width: 80px; font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; text-align: right; }
+  table.params td.hint { color: var(--muted); font-size: 12px; }
+  table.params tr.bad input { border-color: var(--err); }
+
+  #msg { font-size: 13px; margin-top: 8px; min-height: 1.4em; }
+  #msg.err { color: var(--err); } #msg.ok { color: var(--ok); }
+  .photo-ref { margin-top: 12px; }
+  .photo-ref img { max-width: 100%; max-height: 240px; border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .muted { color: var(--muted); font-size: 13px; }
+  input[type=text].fname { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; min-width: 220px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 0 30px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1>photo2stl <span>—</span> 写真から部品を複製</h1>
+  <p>壊れた・なくした部品を、写真と実測寸法から3Dプリント用のSTLにします。</p>
+</header>
+
+<main>
+  <section id="s1">
+    <h2><span class="no">1</span>部品の写真を入れる</h2>
+    <p class="sub">正面・横・上など複数の角度から。定規やノギスを一緒に写すと寸法の見当がつけやすくなります。写真はこの端末の中だけで使い、どこにも送信しません。</p>
+    <div id="drop">ここに写真をドロップ、またはクリックして選択（複数可）
+      <input id="file" type="file" accept="image/*" multiple hidden>
+    </div>
+    <div id="photos"></div>
+  </section>
+
+  <section id="s2">
+    <h2><span class="no">2</span>形を選ぶ</h2>
+    <p class="sub">近い形のテンプレートを選ぶか、AI（Claude / Gemini）に写真を見せて作ってもらった「部品データ」を読み込みます。</p>
+    <div id="templates"></div>
+    <details id="aiBox">
+      <summary>AIで作った部品データを使う（テンプレートにない形のとき）</summary>
+      <ol class="how">
+        <li>「AIへの依頼文をコピー」を押す</li>
+        <li>Claude または Gemini に、依頼文を貼り付けて部品の写真を添付して送る（Claudeスキル / Gemini Gem を入れていれば写真だけでOK）</li>
+        <li>返ってきたJSON（<code>{</code> から <code>}</code> まで）を下の欄に貼って「読み込む」</li>
+      </ol>
+      <div class="row">
+        <button id="copyPrompt">AIへの依頼文をコピー</button>
+        <label class="btn">JSONファイルを開く<input id="specFile" type="file" accept=".json,application/json" hidden></label>
+      </div>
+      <textarea id="specText" placeholder='{ "format": "photo2stl/part@1", ... }'></textarea>
+      <div class="row"><button id="loadSpec" class="primary">読み込む</button><span id="specMsg" class="muted"></span></div>
+    </details>
+  </section>
+
+  <section id="s3">
+    <h2><span class="no">3</span>寸法を測って入力する</h2>
+    <p class="sub" id="partDesc">テンプレートを選ぶと寸法図が出ます。図の青いボックスに実測値（mm）を入れると、右の3Dが更新されます。</p>
+    <div class="work">
+      <div>
+        <p class="panel-title" id="partName">寸法図</p>
+        <div id="drawingWrap"><div class="stage" id="stage"></div></div>
+        <div class="photo-ref" id="photoRef"></div>
+      </div>
+      <div>
+        <p class="panel-title">3Dプレビュー</p>
+        <div id="view3d"><div class="tip">ドラッグで回転・ホイールで拡大</div></div>
+        <div id="bbox"></div>
+        <div id="msg"></div>
+      </div>
+    </div>
+    <table class="params" id="paramTable"></table>
+  </section>
+
+  <section id="s4">
+    <h2><span class="no">4</span>STLを書き出す</h2>
+    <p class="sub">書き出したSTLをスライサー（Bambu Studio、PrusaSlicer、Cura など）で開いて印刷します。寸法を入れた部品データ(JSON)も保存しておくと、あとで作り直せます。</p>
+    <div class="row">
+      <input type="text" class="fname" id="fname" value="part">
+      <button id="dlStl" class="primary" disabled>STLをダウンロード</button>
+      <button id="dlSpec" disabled>部品データ(JSON)を保存</button>
+    </div>
+  </section>
+</main>
+<footer>photo2stl v0.1 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></footer>
+
+<script src="vendor.js"></script>
+<script src="mesh.js"></script>
+<script src="templates.js"></script>
+<script src="ai-prompt.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

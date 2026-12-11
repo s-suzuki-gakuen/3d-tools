@@ -1,0 +1,20 @@
+{
+  "name": "photo2stl",
+  "version": "0.1.0",
+  "description": "写真と実測寸法から3Dプリント用の部品STLを作る",
+  "scripts": {
+    "build:vendor": "esbuild tools/vendor-entry.js --bundle --minify --format=iife --outfile=docs/vendor.js",
+    "build:prompt": "node tools/build-prompt.mjs",
+    "build": "npm run build:vendor && npm run build:prompt",
+    "test": "node tools/test-templates.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@jscad/modeling": "^2.12.5",
+    "esbuild": "^0.28.2",
+    "three": "^0.160.0"
+  },
+  "private": true
+}
