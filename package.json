@@ -1,7 +1,7 @@
 {
-  "name": "photo2stl",
-  "version": "0.1.0",
-  "description": "写真と実測寸法から3Dプリント用の部品STLを作る",
+  "name": "3d-tools",
+  "version": "0.2.0",
+  "description": "3Dプリント用の自作ツール集。部品複製: 写真と実測寸法から部品のSTLとBambu Studio設定メモを作る",
   "scripts": {
     "build:vendor": "esbuild tools/vendor-entry.js --bundle --minify --format=iife --outfile=docs/vendor.js",
     "build:prompt": "node tools/build-prompt.mjs",

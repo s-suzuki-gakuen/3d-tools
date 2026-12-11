@@ -4,7 +4,7 @@
  * そのままSTLにすると一部のスライサーで「穴の空いたメッシュ」と判定される。
  * ここでは辺の途中に乗っている頂点を見つけてその辺に挿入し、多角形を重心から三角形に分割して直す。
  *
- * ブラウザ（window.photo2stlMesh）と Node（require）の両方で使える。
+ * ブラウザ（window.tools3dMesh）と Node（require）の両方で使える。
  */
 (function (root) {
   'use strict';
@@ -124,7 +124,7 @@
   function binarySTL(tris, name) {
     const buf = new ArrayBuffer(84 + tris.length * 50);
     const dv = new DataView(buf);
-    const header = ('photo2stl ' + (name || 'part')).replace(/[^\x20-\x7e]/g, '_').slice(0, 79);
+    const header = ('3d-tools ' + (name || 'part')).replace(/[^\x20-\x7e]/g, '_').slice(0, 79);
     for (let i = 0; i < header.length; i++) dv.setUint8(i, header.charCodeAt(i));
     dv.setUint32(80, tris.length, true);
     let o = 84;
@@ -155,5 +155,5 @@
 
   const api = { watertightTriangles, binarySTL, isWatertight };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.photo2stlMesh = api;
+  else root.tools3dMesh = api;
 })(typeof window !== 'undefined' ? window : globalThis);

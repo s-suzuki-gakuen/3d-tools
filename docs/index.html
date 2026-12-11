@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>photo2stl — 写真から部品を複製</title>
+<title>3D Tools — 部品複製</title>
 <style>
   :root {
     --bg: #f6f5f1; --panel: #ffffff; --ink: #1d232a; --muted: #6a737d; --line: #dcd9d0;
@@ -104,13 +104,39 @@
   .photo-ref img { max-width: 100%; max-height: 240px; border-radius: 8px; border: 1px solid var(--line); display: block; }
   .muted { color: var(--muted); font-size: 13px; }
   input[type=text].fname { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; min-width: 220px; }
+  table.advice { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.advice th, table.advice td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; vertical-align: top; }
+  table.advice th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  table.advice td.tab { color: var(--muted); white-space: nowrap; font-size: 12px; }
+  table.advice td.set { font-weight: 600; white-space: nowrap; }
+  table.advice td.val { color: var(--accent); font-weight: 700; }
+  table.advice td.why { color: var(--muted); font-size: 12px; }
+  .badge { display: inline-block; font-size: 10px; padding: 0 6px; border-radius: 9px; margin-left: 4px; font-weight: 600;
+    background: #e8eef7; color: var(--blue); white-space: nowrap; vertical-align: 1px; }
+  .badge.spec { background: var(--accent-soft); color: var(--accent); }
+  ul.notes { font-size: 13px; padding-left: 20px; margin: 12px 0; }
+  ul.notes li { margin: 4px 0; }
+  @media (max-width: 700px) { table.advice td.tab { display: none; } table.advice td.set { white-space: normal; } }
+  .mobile-tip { display: none; font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  @media (max-width: 600px) {
+    /* スマホでは図の上の入力ボックスを隠し、下の表で入力する（図は記号の確認用） */
+    .dimbox { display: none; }
+    .mobile-tip { display: block; }
+    #drawingWrap { padding: 10px; }
+    table.params tr:first-child { display: none; }
+    table.params tr { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center;
+      border-bottom: 1px solid var(--line); padding: 6px 0; }
+    table.params td { border: none; padding: 2px 4px; }
+    table.params td.hint { grid-column: 2 / -1; }
+    table.params input { width: 84px; font-size: 16px; }
+  }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 0 30px; }
   footer a { color: inherit; }
 </style>
 </head>
 <body>
 <header>
-  <h1>photo2stl <span>—</span> 写真から部品を複製</h1>
+  <h1>3D Tools <span>/</span> 部品複製</h1>
   <p>壊れた・なくした部品を、写真と実測寸法から3Dプリント用のSTLにします。</p>
 </header>
 
@@ -139,7 +165,7 @@
         <button id="copyPrompt">AIへの依頼文をコピー</button>
         <label class="btn">JSONファイルを開く<input id="specFile" type="file" accept=".json,application/json" hidden></label>
       </div>
-      <textarea id="specText" placeholder='{ "format": "photo2stl/part@1", ... }'></textarea>
+      <textarea id="specText" placeholder='{ "format": "3d-tools/part@1", ... }'></textarea>
       <div class="row"><button id="loadSpec" class="primary">読み込む</button><span id="specMsg" class="muted"></span></div>
     </details>
   </section>
@@ -151,6 +177,7 @@
       <div>
         <p class="panel-title" id="partName">寸法図</p>
         <div id="drawingWrap"><div class="stage" id="stage"></div></div>
+        <p class="mobile-tip">図の記号（D、H など）を見ながら、下の表に実測値を入れてください。</p>
         <div class="photo-ref" id="photoRef"></div>
       </div>
       <div>
@@ -164,19 +191,29 @@
   </section>
 
   <section id="s4">
-    <h2><span class="no">4</span>STLを書き出す</h2>
-    <p class="sub">書き出したSTLをスライサー（Bambu Studio、PrusaSlicer、Cura など）で開いて印刷します。寸法を入れた部品データ(JSON)も保存しておくと、あとで作り直せます。</p>
+    <h2><span class="no">4</span>Bambu Studio の設定を確認する</h2>
+    <p class="sub">形と大きさから、Bambu Studio で変えるとよい設定を出しています（ノズル0.4mm・標準プリセット前提）。寸法を変えると更新されます。</p>
+    <table class="advice" id="adviceTable"></table>
+    <ul class="notes" id="adviceNotes"></ul>
+    <div class="row"><button id="copyAdvice">設定メモをコピー</button><span id="adviceMsg" class="muted"></span></div>
+  </section>
+
+  <section id="s5">
+    <h2><span class="no">5</span>STLを書き出す</h2>
+    <p class="sub">STLを Bambu Studio に読み込み、手順4の設定にしてスライス・印刷します。寸法を入れた部品データ(JSON)も保存しておくと、あとで作り直せます（設定メモも入ります）。</p>
     <div class="row">
       <input type="text" class="fname" id="fname" value="part">
       <button id="dlStl" class="primary" disabled>STLをダウンロード</button>
       <button id="dlSpec" disabled>部品データ(JSON)を保存</button>
+      <button id="dlMemo" disabled>設定メモ(.txt)を保存</button>
     </div>
   </section>
 </main>
-<footer>photo2stl v0.1 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></footer>
+<footer>3D Tools 部品複製 v0.2 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></footer>
 
 <script src="vendor.js"></script>
 <script src="mesh.js"></script>
+<script src="print-advice.js"></script>
 <script src="templates.js"></script>
 <script src="ai-prompt.js"></script>
 <script src="app.js"></script>

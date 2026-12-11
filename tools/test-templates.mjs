@@ -15,7 +15,7 @@ if (existsSync(exDir)) for (const f of readdirSync(exDir).filter(f => f.endsWith
 let fail = 0;
 for (const { src, spec } of specs) {
   try {
-    if (spec.format !== 'photo2stl/part@1') throw new Error('format が違います');
+    if (spec.format !== '3d-tools/part@1') throw new Error('format が違います');
     for (const p of spec.params) if (!(p.id in (spec.drawing.anchors || {}))) console.warn(`  ! ${src}: ${p.id} の入力ボックス位置(anchors)がありません`);
     const { geom } = buildGeometry(spec);
     const { triangles } = toBinarySTL(geom);

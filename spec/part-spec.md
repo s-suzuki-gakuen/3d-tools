@@ -1,9 +1,9 @@
-# 部品データ（part spec）形式 `photo2stl/part@1`
+# 部品データ（part spec）形式 `3d-tools/part@1`
 
-Webアプリ・Claudeスキル・Gemini Gem の3つは、この **1つのJSON形式** でつながっています。
+3D Tools（部品複製）の Webアプリ・Claudeスキル・Gemini Gem の3つは、この **1つのJSON形式** でつながっています。
 
 ```
-写真 ──(AI: Claude / Gemini)──▶ 部品データJSON ──(Webアプリ)──▶ 寸法入力 ──▶ STL
+写真 ──(AI: Claude / Gemini)──▶ 部品データJSON ──(Webアプリ)──▶ 寸法入力 ──▶ STL ＋ Bambu Studio 設定メモ
 ```
 
 AIは「形の種類と、どこを測ればよいか」を考える係、Webアプリは「寸法を入れてSTLにする」係です。
@@ -12,7 +12,7 @@ AIは「形の種類と、どこを測ればよいか」を考える係、Webア
 
 ```json
 {
-  "format": "photo2stl/part@1",
+  "format": "3d-tools/part@1",
   "name": "部品の名前",
   "description": "どんな部品か・何に使うか",
   "params": [
@@ -31,13 +31,14 @@ AIは「形の種類と、どこを測ればよいか」を考える係、Webア
 
 | 項目 | 必須 | 説明 |
 |---|---|---|
-| `format` | ○ | 必ず `"photo2stl/part@1"` |
+| `format` | ○ | 必ず `"3d-tools/part@1"` |
 | `name` | ○ | 部品名（日本語でOK） |
 | `description` | | 説明 |
 | `params` | ○ | 測ってもらう寸法の一覧（下記） |
 | `drawing` | ○ | 寸法図（下記） |
 | `code` | ○ | 形を作るJavaScript（下記） |
 | `photosNote` | | 写真から読み取ったこと・注意点のメモ |
+| `print` | | Bambu Studio での印刷設定の指示（下記）。省略した項目は形から自動判定 |
 
 ### params（寸法）
 
@@ -82,6 +83,33 @@ const { hull } = jscad.hulls;
 - `cylinder({ radius, height, center, segments: 64 })`（Z方向の円柱）
 - `extrudeLinear({ height }, 2D形状)` … 2Dの形を上に伸ばす
 - `extrudeRotate({ segments: 64 }, 2D形状)` … 2Dの形をZ軸回りに回す（つまみ・キャップ向き）
+
+### print（Bambu Studio の印刷設定）
+
+すべて省略可。書いた項目は自動判定より優先され、Webアプリで「AI・テンプレート」のラベルが付きます。
+
+```json
+"print": {
+  "layerHeight": 0.12, "layerHeightReason": "小さい部品なので穴をきれいに",
+  "supports": "none", "supportNote": "宙に浮く面がない",
+  "brim": false, "brimNote": "",
+  "wallLoops": 4, "infill": 40, "strengthNote": "小さい機能部品なので中まで詰める",
+  "material": "PETG", "materialNote": "車内で使うため熱に強い素材",
+  "notes": ["試し刷りでネジが通るか確認する"]
+}
+```
+
+| 項目 | 値 | 自動判定のルール（省略時） |
+|---|---|---|
+| `layerHeight` | 0.08 / 0.12 / 0.16 / 0.20（Bambu Studio 標準プリセット） | 最大寸法 ≤12mm→0.08、≤40→0.12、≤100→0.16、それ以上→0.20 |
+| `supports` | `none` / `tree` / `normal` / `build-plate-only` | 45°より寝た下向きの面のうち、幅6mm超または40mm²超の塊があれば tree(auto) |
+| `brim` | true / false | 接地面積 < 30mm²、または 高さ ÷ √接地面積 > 2.5 なら外側ブリム3mm |
+| `wallLoops` | 整数 | 最大寸法 ≤40mm→4、それ以上→3 |
+| `infill` | % | 体積 < 2cm³→40%、それ以上→25%（ジャイロイド） |
+| `material` | 文字列 | PLA（熱・屋外なら PETG/ASA と注記） |
+| `notes` | 文字列の配列 | 向き・試し刷り・冷却などの注意は自動でも追加される |
+
+判定の実装は `docs/print-advice.js`（Webアプリとコマンド版で共通）。
 
 ## 3Dプリント用の設計の目安
 

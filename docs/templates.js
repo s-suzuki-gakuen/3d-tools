@@ -3,10 +3,11 @@
 // 形式の説明は spec/part-spec.md を見てください。
 window.PART_TEMPLATES = [
   {
-    format: 'photo2stl/part@1',
+    format: '3d-tools/part@1',
     id: 'spacer',
     name: 'スペーサー・カラー（筒）',
     description: '穴の空いた円筒。ネジのスペーサー、軸のカラー、ブッシュなど。',
+    print: { notes: ['高さが小さく内径が細いスペーサーは、穴が小さめに出やすいので、試し刷りでネジが通るか確認してください。'] },
     params: [
       { id: 'D', label: '外径', default: 12, min: 1, max: 300, unit: 'mm', hint: 'ノギスの外側ジョーで一番太いところ' },
       { id: 'd', label: '内径（穴）', default: 5, min: 0, max: 290, unit: 'mm', hint: 'ノギスの内側ジョー。0にすると穴なし' },
@@ -39,10 +40,11 @@ return subtract(outer, hole);`
   },
 
   {
-    format: 'photo2stl/part@1',
+    format: '3d-tools/part@1',
     id: 'l-bracket',
     name: 'L字ブラケット',
     description: 'L字に曲がった金具。棚受け、補強金具、取付ステーなど。各面の中央に穴1つ。',
+    print: { notes: ['L字の角に力がかかる使い方では、層と層の間で割れやすくなります。棚受けなど荷重がかかるなら壁のループ数を5に増やし、素材は PETG がおすすめです。'] },
     params: [
       { id: 'W', label: '幅（奥行き）', default: 20, min: 2, max: 300, unit: 'mm', hint: 'L字の帯の幅' },
       { id: 'A', label: '縦の長さ', default: 30, min: 2, max: 300, unit: 'mm', hint: '底面から上端まで（厚み込み）' },
@@ -87,10 +89,11 @@ return body;`
   },
 
   {
-    format: 'photo2stl/part@1',
+    format: '3d-tools/part@1',
     id: 'd-knob',
     name: 'つまみ（Dカット軸用）',
     description: '家電やボリュームのつまみ。片側が平らな「Dカット」の軸に差し込むタイプ。',
+    print: { notes: ['Dカット穴は底面側に開いています。上面（指で触る面）が最後に積まれるので、きれいに仕上がります。'] },
     params: [
       { id: 'D', label: 'つまみの外径', default: 20, min: 4, max: 120, unit: 'mm', hint: '一番太いところ' },
       { id: 'H', label: 'つまみの高さ', default: 14, min: 2, max: 100, unit: 'mm', hint: '' },
@@ -147,7 +150,7 @@ return subtract(body, ...grooves, hole);`
   },
 
   {
-    format: 'photo2stl/part@1',
+    format: '3d-tools/part@1',
     id: 'plate-2holes',
     name: '穴あきプレート',
     description: '角の丸い板に穴が2つ。ステー、補修板、取付けプレートなど。',
@@ -196,10 +199,11 @@ return plate;`
   },
 
   {
-    format: 'photo2stl/part@1',
+    format: '3d-tools/part@1',
     id: 'tube-cap',
     name: 'パイプのキャップ（差し込み式）',
     description: 'パイプや椅子の脚の先に差し込むフタ。家具の脚キャップ、パイプ端の保護など。',
+    print: { notes: ['差し込み部は少ししなる方が抜けにくくなります。PETG（さらに柔らかくしたいなら TPU）がおすすめです。'] },
     params: [
       { id: 'D', label: 'パイプの外径', default: 25, min: 2, max: 200, unit: 'mm', hint: 'フタの丸い部分の大きさになる' },
       { id: 'd', label: 'パイプの内径', default: 22, min: 1, max: 199, unit: 'mm', hint: 'ここに差し込む部分の太さになる' },

@@ -1,11 +1,11 @@
-/* photo2stl — 写真から部品を複製する Webアプリ
+/* 3D Tools / 部品複製 — 写真と実測寸法から部品のSTLを作る Webアプリ
  * 流れ: 写真 → 形（テンプレート or AIの部品データ） → 寸法入力 → STL
  * 依存: vendor.js（three.js, OrbitControls, JSCAD をまとめたもの）, templates.js
  */
 (function () {
   'use strict';
   const $ = (s) => document.querySelector(s);
-  const SPEC_FORMAT = 'photo2stl/part@1';
+  const SPEC_FORMAT = '3d-tools/part@1';
 
   const state = {
     photos: [],        // { url, name }
@@ -89,6 +89,7 @@
     });
     if (!s.drawing || !s.drawing.svg) errs.push('drawing.svg（寸法図）がありません');
     if (typeof s.code !== 'string' || !s.code.trim()) errs.push('code（形を作るプログラム）がありません');
+    if (s.print != null && typeof s.print !== 'object') errs.push('print（印刷設定）はオブジェクトで書いてください');
     return errs;
   }
 
@@ -99,7 +100,7 @@
     $('#partName').textContent = '寸法図 — ' + state.spec.name;
     $('#partDesc').textContent = (state.spec.description || '') +
       (state.spec.photosNote ? '　［AIのメモ］' + state.spec.photosNote : '') +
-      '　青いボックスに実測値を入れてください。';
+      '　実測値を入れてください。';
     $('#fname').value = (state.spec.id || state.spec.name || 'part').replace(/[^\w぀-ヿ一-鿿-]+/g, '_');
     renderDrawing();
     renderParamTable();
@@ -231,19 +232,51 @@
       $('#bbox').innerHTML = `外形サイズ <b>${fmt(x1 - x0)} × ${fmt(y1 - y0)} × ${fmt(z1 - z0)}</b> mm ・ 体積 ${fmt(vol / 1000)} cm³`;
       const ms = Math.round(performance.now() - t0);
       if (badParams.length) msg('範囲外の寸法があります: ' + badParams.map(p => `${p.id}（${p.label}）`).join('、'), 'err');
-      else if (!window.photo2stlMesh.isWatertight(triangles(g))) msg(`形を更新しました（${ms} ms）。メッシュに小さなすき間があります — 多くのスライサーは読み込み時に自動修復します`, 'ok');
+      else if (!window.tools3dMesh.isWatertight(triangles(g))) msg(`形を更新しました（${ms} ms）。メッシュに小さなすき間があります — 多くのスライサーは読み込み時に自動修復します`, 'ok');
       else msg(`形を更新しました（${ms} ms）`, 'ok');
-      $('#dlStl').disabled = false; $('#dlSpec').disabled = false;
+      renderAdvice(g);
+      $('#dlStl').disabled = false; $('#dlSpec').disabled = false; $('#dlMemo').disabled = false;
     } catch (e) {
       msg('形を作れませんでした: ' + e.message, 'err');
-      $('#dlStl').disabled = true;
+      $('#dlStl').disabled = true; $('#dlMemo').disabled = true;
     }
   }
+  // ---------------------------------------------------------------- Bambu Studio の設定アドバイス
+  let lastAdvice = null;
+  function renderAdvice(g) {
+    const adv = window.tools3dPrint.advise(triangles(g), state.spec);
+    lastAdvice = adv;
+    const t = $('#adviceTable');
+    t.innerHTML = '<tr><th>場所</th><th>設定</th><th>おすすめ</th><th>理由</th></tr>';
+    for (const it of adv.items) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td class="tab"></td><td class="set"></td><td class="val"></td><td class="why"></td>';
+      tr.querySelector('.tab').textContent = it.tab;
+      tr.querySelector('.set').textContent = it.setting;
+      tr.querySelector('.val').textContent = it.value;
+      tr.querySelector('.why').textContent = it.reason;
+      const b = document.createElement('span');
+      b.className = 'badge' + (it.source === '部品データの指示' ? ' spec' : '');
+      b.textContent = it.source === '部品データの指示' ? 'AI・テンプレート' : '自動';
+      tr.querySelector('.set').appendChild(b);
+      t.appendChild(tr);
+    }
+    const ul = $('#adviceNotes');
+    ul.innerHTML = '';
+    for (const n of adv.notes) { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); }
+  }
+  const memoText = () => window.tools3dPrint.toText(lastAdvice, state.spec ? state.spec.name : '');
+  $('#copyAdvice').addEventListener('click', async () => {
+    if (!lastAdvice) return;
+    try { await navigator.clipboard.writeText(memoText()); $('#adviceMsg').textContent = 'コピーしました'; }
+    catch { $('#adviceMsg').textContent = 'コピーできませんでした。「設定メモ(.txt)を保存」を使ってください'; }
+  });
+
   const fmt = (n) => (Math.round(n * 100) / 100).toString();
 
   // 立体 → すき間のない三角形の配列（docs/mesh.js）
   function triangles(g) {
-    return window.photo2stlMesh.watertightTriangles(window.jscad.geometries.geom3.toPolygons(g));
+    return window.tools3dMesh.watertightTriangles(window.jscad.geometries.geom3.toPolygons(g));
   }
 
   // ---------------------------------------------------------------- 3D表示
@@ -303,7 +336,7 @@
   }
 
   // ---------------------------------------------------------------- STL出力（バイナリ）
-  function toBinarySTL(g, name) { return window.photo2stlMesh.binarySTL(triangles(g), name); }
+  function toBinarySTL(g, name) { return window.tools3dMesh.binarySTL(triangles(g), name); }
 
   function download(blob, filename) {
     const a = document.createElement('a');
@@ -320,13 +353,19 @@
   $('#dlSpec').addEventListener('click', () => {
     const out = JSON.parse(JSON.stringify(state.spec));
     out.params.forEach(p => { p.default = state.values[p.id]; });
+    if (lastAdvice) out.bambuStudioMemo = memoText();
     download(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), baseName() + '.json');
+  });
+
+  $('#dlMemo').addEventListener('click', () => {
+    if (!lastAdvice) return;
+    download(new Blob([memoText().replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }), baseName() + '_BambuStudio設定.txt');
   });
 
   // ---------------------------------------------------------------- AI連携
   $('#copyPrompt').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(window.PHOTO2STL_AI_PROMPT); $('#specMsg').textContent = 'コピーしました。AIに貼り付けて写真を添付してください。'; }
-    catch { $('#specText').value = window.PHOTO2STL_AI_PROMPT; $('#specMsg').textContent = 'コピーできなかったので下の欄に表示しました。全選択してコピーしてください。'; }
+    try { await navigator.clipboard.writeText(window.TOOLS3D_AI_PROMPT); $('#specMsg').textContent = 'コピーしました。AIに貼り付けて写真を添付してください。'; }
+    catch { $('#specText').value = window.TOOLS3D_AI_PROMPT; $('#specMsg').textContent = 'コピーできなかったので下の欄に表示しました。全選択してコピーしてください。'; }
   });
   $('#specFile').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
@@ -353,8 +392,8 @@
   }
 
   // ---------------------------------------------------------------- 起動
-  if (!window.THREE || !window.jscad) {
-    msg('ライブラリ(vendor.js)を読み込めませんでした。', 'err');
+  if (!window.THREE || !window.jscad || !window.tools3dMesh || !window.tools3dPrint) {
+    msg('ライブラリ（vendor.js / mesh.js / print-advice.js）を読み込めませんでした。', 'err');
     return;
   }
   init3D();
@@ -370,5 +409,5 @@
   })();
 
   // テスト・他ツール用に公開
-  window.photo2stl = { state, runSpecCode, toBinarySTL, validateSpec, loadSpec };
+  window.tools3d = { state, runSpecCode, toBinarySTL, validateSpec, loadSpec };
 })();

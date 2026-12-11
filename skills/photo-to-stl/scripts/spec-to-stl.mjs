@@ -4,6 +4,7 @@
 // 使い方:
 //   node tools/spec-to-stl.mjs part.json                 → part.stl
 //   node tools/spec-to-stl.mjs part.json out.stl D=12 H=8 → 寸法を上書きして出力
+// STLと一緒に「<名前>_BambuStudio設定.txt」（印刷設定メモ）も書き出します。
 //
 // 必要: npm install（@jscad/modeling）
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -16,6 +17,14 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const meshPath = ['../docs/mesh.js', './mesh.js'].map(p => new URL(p, import.meta.url)).find(u => existsSync(u));
 const mesh = require(fileURLToPath(meshPath));
+const advicePath = ['../docs/print-advice.js', './print-advice.js'].map(p => new URL(p, import.meta.url)).find(u => existsSync(u));
+const printAdvice = require(fileURLToPath(advicePath));
+
+/** Bambu Studio の設定アドバイス（docs/print-advice.js と同じ判定） */
+export function bambuAdvice(geom, spec) {
+  return printAdvice.advise(toTriangles(geom), spec);
+}
+export const adviceText = (adv, name) => printAdvice.toText(adv, name);
 
 export function buildGeometry(spec, overrides = {}) {
   const values = {};
@@ -68,4 +77,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`  寸法: ${Object.entries(values).map(([k, v]) => `${k}=${v}`).join(' ')}`);
   console.log(`  外形 ${d.size.join(' × ')} mm / 体積 ${d.volume_cm3} cm³ / 三角形 ${triangles}`);
   if (!isWatertight(toTriangles(geom))) console.log('  注意: メッシュにすき間があります（スライサーの自動修復を使ってください）');
+  const adv = bambuAdvice(geom, spec);
+  const memo = adviceText(adv, spec.name);
+  const memoPath = outPath.replace(/\.stl$/i, '') + '_BambuStudio設定.txt';
+  writeFileSync(memoPath, memo + '\n');
+  console.log('\n' + memo + `\n\n（設定メモ: ${memoPath}）`);
 }
