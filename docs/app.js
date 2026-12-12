@@ -100,6 +100,7 @@
     $('#partName').textContent = '寸法図 — ' + state.spec.name;
     $('#partDesc').textContent = (state.spec.description || '') +
       (state.spec.photosNote ? '　［AIのメモ］' + state.spec.photosNote : '') +
+      (Array.isArray(state.spec.simplified) && state.spec.simplified.length ? '　［簡略化した部分］' + state.spec.simplified.join('／') : '') +
       '　実測値を入れてください。';
     $('#fname').value = (state.spec.id || state.spec.name || 'part').replace(/[^\w぀-ヿ一-鿿-]+/g, '_');
     renderDrawing();
