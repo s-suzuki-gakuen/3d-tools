@@ -1,12 +1,9 @@
-// 全テンプレートと examples/ の部品データが正しく形になるかを確かめるテスト
+// examples/ の部品データ（見本）が正しい立体になるかを確かめるテスト
 // 実行: npm test
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import vm from 'node:vm';
 import { buildGeometry, toBinarySTL, toTriangles, isWatertight, describe } from './spec-to-stl.mjs';
 
-const ctx = { window: {} };
-vm.runInNewContext(readFileSync(new URL('../docs/templates.js', import.meta.url), 'utf8'), ctx);
-const specs = ctx.window.PART_TEMPLATES.map(s => ({ src: 'template:' + s.id, spec: s }));
+const specs = [];
 const exDir = new URL('../examples/', import.meta.url);
 if (existsSync(exDir)) for (const f of readdirSync(exDir).filter(f => f.endsWith('.json'))) {
   specs.push({ src: 'examples/' + f, spec: JSON.parse(readFileSync(new URL(f, exDir), 'utf8')) });
@@ -16,6 +13,7 @@ let fail = 0;
 for (const { src, spec } of specs) {
   try {
     if (spec.format !== '3d-tools/part@1') throw new Error('format が違います');
+    for (const p of spec.params) if (!['photo', 'measure', 'measured'].includes(p.source)) throw new Error(`${p.id} の source がありません`);
     for (const p of spec.params) if (!(p.id in (spec.drawing.anchors || {}))) console.warn(`  ! ${src}: ${p.id} の入力ボックス位置(anchors)がありません`);
     const { geom } = buildGeometry(spec);
     const { triangles } = toBinarySTL(geom);

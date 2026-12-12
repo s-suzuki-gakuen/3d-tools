@@ -1,0 +1,111 @@
+{
+  "format": "3d-tools/part@1",
+  "id": "d-knob",
+  "name": "つまみ（Dカット軸用）",
+  "description": "家電やボリュームのつまみ。片側が平らな「Dカット」の軸に差し込むタイプ。（見本データ）",
+  "print": {
+    "notes": [
+      "Dカット穴は底面側に開いています。上面（指で触る面）が最後に積まれるので、きれいに仕上がります。"
+    ]
+  },
+  "params": [
+    {
+      "id": "D",
+      "label": "つまみの外径",
+      "default": 20,
+      "min": 4,
+      "max": 120,
+      "unit": "mm",
+      "hint": "一番太いところ",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "H",
+      "label": "つまみの高さ",
+      "default": 14,
+      "min": 2,
+      "max": 100,
+      "unit": "mm",
+      "hint": "",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "s",
+      "label": "軸の直径",
+      "default": 6,
+      "min": 1,
+      "max": 40,
+      "unit": "mm",
+      "hint": "機械側に残っている軸の丸い部分を測る",
+      "source": "measure"
+    },
+    {
+      "id": "f",
+      "label": "Dカット面の厚み",
+      "default": 4.5,
+      "min": 0.5,
+      "max": 40,
+      "unit": "mm",
+      "hint": "平らな面から反対側の丸までの距離。軸径と同じにすると丸穴",
+      "source": "measure"
+    },
+    {
+      "id": "k",
+      "label": "穴の深さ",
+      "default": 10,
+      "min": 1,
+      "max": 100,
+      "unit": "mm",
+      "hint": "軸が刺さる長さ（高さより小さく）",
+      "source": "measure"
+    },
+    {
+      "id": "c",
+      "label": "穴のすき間",
+      "default": 0.15,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "unit": "mm",
+      "hint": "きつければ増やす、ゆるければ減らす",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    }
+  ],
+  "drawing": {
+    "viewBox": "0 0 400 260",
+    "svg": "<rect class=\"part\" x=\"40\" y=\"70\" width=\"140\" height=\"120\" rx=\"8\"/>\n<rect class=\"hidden\" x=\"92\" y=\"105\" width=\"36\" height=\"85\"/>\n<line class=\"center\" x1=\"110\" y1=\"55\" x2=\"110\" y2=\"205\"/>\n<line class=\"ext\" x1=\"40\" y1=\"70\" x2=\"40\" y2=\"40\"/><line class=\"ext\" x1=\"180\" y1=\"70\" x2=\"180\" y2=\"40\"/>\n<line class=\"dim\" x1=\"40\" y1=\"47\" x2=\"180\" y2=\"47\"/>\n<line class=\"ext\" x1=\"40\" y1=\"70\" x2=\"14\" y2=\"70\"/><line class=\"ext\" x1=\"40\" y1=\"190\" x2=\"14\" y2=\"190\"/>\n<line class=\"dim\" x1=\"22\" y1=\"70\" x2=\"22\" y2=\"190\"/>\n<line class=\"ext\" x1=\"128\" y1=\"105\" x2=\"200\" y2=\"105\"/><line class=\"ext\" x1=\"180\" y1=\"190\" x2=\"200\" y2=\"190\"/>\n<line class=\"dim\" x1=\"194\" y1=\"105\" x2=\"194\" y2=\"190\"/>\n<text class=\"lbl\" x=\"110\" y=\"40\">D</text><text class=\"lbl\" x=\"12\" y=\"134\">H</text><text class=\"lbl\" x=\"206\" y=\"152\">k</text>\n<text class=\"note\" x=\"70\" y=\"222\">横から見た図</text>\n<path class=\"part\" d=\"M340 98.54 A40 40 0 1 0 340 151.46 Z\"/>\n<path class=\"hidden\" d=\"M340 98.54 A40 40 0 0 1 340 151.46\"/>\n<line class=\"center\" x1=\"310\" y1=\"75\" x2=\"310\" y2=\"175\"/><line class=\"center\" x1=\"260\" y1=\"125\" x2=\"360\" y2=\"125\"/>\n<line class=\"ext\" x1=\"270\" y1=\"125\" x2=\"270\" y2=\"56\"/><line class=\"ext\" x1=\"340\" y1=\"98\" x2=\"340\" y2=\"56\"/>\n<line class=\"dim\" x1=\"270\" y1=\"64\" x2=\"340\" y2=\"64\"/>\n<line class=\"ext\" x1=\"270\" y1=\"125\" x2=\"270\" y2=\"196\"/><line class=\"ext\" x1=\"350\" y1=\"125\" x2=\"350\" y2=\"196\"/>\n<line class=\"dim\" x1=\"270\" y1=\"190\" x2=\"350\" y2=\"190\"/>\n<text class=\"lbl\" x=\"300\" y=\"57\">f</text><text class=\"lbl\" x=\"304\" y=\"208\">s</text>\n<text class=\"note\" x=\"262\" y=\"232\">軸の断面（上から見た図）</text>",
+    "anchors": {
+      "D": [
+        110,
+        36
+      ],
+      "H": [
+        22,
+        130
+      ],
+      "k": [
+        226,
+        148
+      ],
+      "f": [
+        362,
+        50
+      ],
+      "s": [
+        362,
+        208
+      ],
+      "c": [
+        150,
+        248
+      ]
+    }
+  },
+  "code": "const { cylinder, circle, rectangle } = jscad.primitives;\nconst { subtract, intersect } = jscad.booleans;\nconst { extrudeLinear } = jscad.extrusions;\nconst { translate } = jscad.transforms;\nconst body = cylinder({ radius: p.D / 2, height: p.H, center: [0, 0, p.H / 2], segments: 128 });\n// 外周の滑り止めの溝\nconst n = Math.max(8, Math.round(p.D * Math.PI / 4));\nconst grooves = [];\nfor (let i = 0; i < n; i++) {\n  const a = (i / n) * Math.PI * 2;\n  grooves.push(cylinder({ radius: 0.8, height: p.H + 2, center: [Math.cos(a) * p.D / 2, Math.sin(a) * p.D / 2, p.H / 2], segments: 16 }));\n}\n// Dカット穴（底面から深さkまで）\nconst s = p.s + p.c, f = p.f + p.c;\nconst round = circle({ radius: s / 2, segments: 64 });\n// f が軸径以上なら Dカットなしの丸穴\nconst dShape = f >= s - 0.05 ? round : intersect(round, rectangle({ size: [f, s + 2], center: [(f - s) / 2, 0] }));\nconst hole = translate([0, 0, -1], extrudeLinear({ height: p.k + 1 }, dShape));\nreturn subtract(body, ...grooves, hole);"
+}

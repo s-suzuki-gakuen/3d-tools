@@ -1,0 +1,96 @@
+{
+  "format": "3d-tools/part@1",
+  "id": "l-bracket",
+  "name": "L字ブラケット",
+  "description": "L字に曲がった金具。棚受け、補強金具、取付ステーなど。各面の中央に穴1つ。（見本データ）",
+  "print": {
+    "notes": [
+      "L字の角に力がかかる使い方では、層と層の間で割れやすくなります。棚受けなど荷重がかかるなら壁のループ数を5に増やし、素材は PETG がおすすめです。"
+    ]
+  },
+  "params": [
+    {
+      "id": "W",
+      "label": "幅（奥行き）",
+      "default": 20,
+      "min": 2,
+      "max": 300,
+      "unit": "mm",
+      "hint": "L字の帯の幅",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "A",
+      "label": "縦の長さ",
+      "default": 30,
+      "min": 2,
+      "max": 300,
+      "unit": "mm",
+      "hint": "底面から上端まで（厚み込み）",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "B",
+      "label": "横の長さ",
+      "default": 30,
+      "min": 2,
+      "max": 300,
+      "unit": "mm",
+      "hint": "背面から先端まで（厚み込み）",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "T",
+      "label": "板の厚み",
+      "default": 3,
+      "min": 0.8,
+      "max": 50,
+      "unit": "mm",
+      "hint": "金属の場合はプリントでは1.5〜2倍に厚くすると安心",
+      "source": "measure"
+    },
+    {
+      "id": "h",
+      "label": "穴の直径",
+      "default": 4.5,
+      "min": 0,
+      "max": 50,
+      "unit": "mm",
+      "hint": "ネジ径＋0.3〜0.5。0で穴なし",
+      "source": "measure"
+    }
+  ],
+  "drawing": {
+    "viewBox": "0 0 400 260",
+    "svg": "<path class=\"part\" d=\"M120 40 L140 40 L140 190 L290 190 L290 210 L120 210 Z\"/>\n<circle class=\"hidden\" cx=\"215\" cy=\"200\" r=\"0\"/>\n<line class=\"center\" x1=\"215\" y1=\"182\" x2=\"215\" y2=\"218\"/>\n<line class=\"center\" x1=\"112\" y1=\"115\" x2=\"148\" y2=\"115\"/>\n<line class=\"ext\" x1=\"120\" y1=\"40\" x2=\"80\" y2=\"40\"/><line class=\"ext\" x1=\"120\" y1=\"210\" x2=\"80\" y2=\"210\"/>\n<line class=\"dim\" x1=\"88\" y1=\"40\" x2=\"88\" y2=\"210\"/>\n<line class=\"ext\" x1=\"120\" y1=\"210\" x2=\"120\" y2=\"245\"/><line class=\"ext\" x1=\"290\" y1=\"210\" x2=\"290\" y2=\"245\"/>\n<line class=\"dim\" x1=\"120\" y1=\"238\" x2=\"290\" y2=\"238\"/>\n<line class=\"ext\" x1=\"140\" y1=\"40\" x2=\"140\" y2=\"20\"/>\n<line class=\"dim\" x1=\"120\" y1=\"26\" x2=\"140\" y2=\"26\"/>\n<line class=\"ext\" x1=\"290\" y1=\"190\" x2=\"320\" y2=\"190\"/><line class=\"ext\" x1=\"290\" y1=\"210\" x2=\"320\" y2=\"210\"/>\n<text class=\"lbl\" x=\"72\" y=\"128\">A</text><text class=\"lbl\" x=\"205\" y=\"254\">B</text><text class=\"lbl\" x=\"130\" y=\"16\">T</text>\n<text class=\"note\" x=\"230\" y=\"80\">W = 紙面の奥行き方向の幅</text>\n<text class=\"note\" x=\"230\" y=\"100\">h = 各面中央の穴（一点鎖線）</text>",
+    "anchors": {
+      "A": [
+        45,
+        125
+      ],
+      "B": [
+        250,
+        252
+      ],
+      "T": [
+        178,
+        22
+      ],
+      "W": [
+        300,
+        125
+      ],
+      "h": [
+        300,
+        160
+      ]
+    }
+  },
+  "code": "const { cuboid, cylinder } = jscad.primitives;\nconst { union, subtract } = jscad.booleans;\nconst { rotateY, translate } = jscad.transforms;\nconst base = cuboid({ size: [p.B, p.W, p.T], center: [p.B / 2, p.W / 2, p.T / 2] });\nconst wall = cuboid({ size: [p.T, p.W, p.A], center: [p.T / 2, p.W / 2, p.A / 2] });\nlet body = union(base, wall);\nif (p.h > 0) {\n  const r = p.h / 2;\n  const h1 = cylinder({ radius: r, height: p.T * 3, center: [p.T + (p.B - p.T) / 2, p.W / 2, p.T / 2], segments: 64 });\n  const h2 = translate([p.T / 2, p.W / 2, p.T + (p.A - p.T) / 2],\n    rotateY(Math.PI / 2, cylinder({ radius: r, height: p.T * 3, segments: 64 })));\n  body = subtract(body, h1, h2);\n}\nreturn body;"
+}

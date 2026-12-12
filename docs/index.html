@@ -36,19 +36,6 @@
     color: var(--muted); cursor: pointer; transition: .15s; }
   #drop.over { border-color: var(--accent); background: var(--accent-soft); }
   #photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
-  #photos figure { margin: 0; position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden;
-    border: 2px solid transparent; cursor: pointer; background: #eee; }
-  #photos figure.active { border-color: var(--accent); }
-  #photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  #photos .del { position: absolute; top: 3px; right: 3px; padding: 0 6px; font-size: 12px; line-height: 18px;
-    background: rgba(0,0,0,.6); color: #fff; border: none; border-radius: 4px; }
-
-  /* テンプレート */
-  #templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-  .tpl { text-align: left; padding: 10px 12px; border-radius: 8px; }
-  .tpl b { display: block; font-size: 14px; }
-  .tpl small { color: var(--muted); font-size: 12px; line-height: 1.4; display: block; margin-top: 2px; }
-  .tpl.active { border-color: var(--accent); background: var(--accent-soft); }
   details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
   summary { cursor: pointer; font-weight: 600; font-size: 14px; }
   textarea { width: 100%; min-height: 120px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
@@ -130,6 +117,48 @@
     table.params td.hint { grid-column: 2 / -1; }
     table.params input { width: 84px; font-size: 16px; }
   }
+  .guide { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: #fcfbf8; }
+  .guide ul { margin: 6px 0 2px; padding-left: 20px; font-size: 13px; }
+  #photos { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .pcard { display: flex; flex-direction: column; gap: 4px; }
+  .pcard figure { margin: 0; position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: #eee; }
+  .pcard.active figure { border-color: var(--accent); }
+  .pcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pcard .pno { position: absolute; left: 4px; top: 4px; background: rgba(0,0,0,.65); color: #fff; font-size: 12px; padding: 0 6px; border-radius: 4px; }
+  .pcard select { font: inherit; font-size: 13px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .pcard select.unset { border-color: var(--accent); color: var(--accent); }
+  .pcard .ruler { font-size: 12px; color: var(--muted); }
+  .pcard .del { position: absolute; top: 3px; right: 3px; padding: 0 6px; font-size: 12px; line-height: 18px; background: rgba(0,0,0,.6); color: #fff; border: none; border-radius: 4px; }
+  #coverage { margin-top: 12px; font-size: 13px; }
+  .cov-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .lv.low { color: var(--err); } .lv.mid { color: #a86b00; } .lv.good { color: var(--ok); }
+  .meter { width: 160px; height: 8px; border-radius: 4px; background: #e8e5dc; overflow: hidden; display: inline-block; }
+  .meter i { display: block; height: 100%; background: var(--err); }
+  .meter i.mid { background: #d49a1a; } .meter i.good { background: var(--ok); }
+  .cov-want { margin: 6px 0 0; padding-left: 20px; }
+  .cov-want li.lead { list-style: none; margin-left: -20px; color: var(--muted); }
+  .memo-label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input.memo { width: 100%; font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; }
+  .errbox { margin-top: 10px; border: 1px solid var(--err); border-radius: 8px; padding: 8px 12px; background: #fdf1f0; }
+  .errbox pre { white-space: pre-wrap; font-size: 12px; margin: 0 0 8px; color: var(--err); }
+  #aiNotes { display: grid; gap: 8px; margin-bottom: 12px; }
+  .ainote { font-size: 13px; border-left: 3px solid var(--blue); padding: 2px 10px; background: #f4f7fb; }
+  .ainote.more { border-color: var(--accent); background: var(--accent-soft); }
+  .ainote ul { margin: 2px 0; padding-left: 18px; }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 60px 0; margin: 0; }
+  .dimbox.measure { border-color: var(--accent); background: #fff4ee; }
+  .dimbox.measure label { color: var(--accent); }
+  table.params tr.measure td { background: #fff7f2; }
+  .src-b { font-size: 11px; padding: 1px 7px; border-radius: 9px; white-space: nowrap; font-weight: 600; }
+  .src-b.need { background: var(--accent); color: #fff; }
+  .src-b.est { background: #e8eef7; color: var(--blue); }
+  .src-b.done { background: #e3f1e8; color: var(--ok); }
+  #msg.warn { color: #a86b00; }
+  .ref-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .ref-strip button { font-size: 12px; padding: 2px 8px; }
+  .ref-strip button.on { border-color: var(--accent); color: var(--accent); }
+  .ref-big { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--line); display: block; }
+  @media (max-width: 600px) { table.params td.src { grid-column: 2 / -1; } }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 0 30px; }
   footer a { color: inherit; }
 </style>
@@ -137,47 +166,65 @@
 <body>
 <header>
   <h1>3D Tools <span>/</span> 部品複製</h1>
-  <p>壊れた・なくした部品を、写真と実測寸法から3Dプリント用のSTLにします。</p>
+  <p>壊れた・なくした部品を、いろいろな角度の写真からAIが形を読み取り、3Dプリント用のSTLにします。</p>
 </header>
 
 <main>
   <section id="s1">
-    <h2><span class="no">1</span>部品の写真を入れる</h2>
-    <p class="sub">正面・横・上など複数の角度から。定規やノギスを一緒に写すと寸法の見当がつけやすくなります。写真はこの端末の中だけで使い、どこにも送信しません。</p>
-    <div id="drop">ここに写真をドロップ、またはクリックして選択（複数可）
+    <h2><span class="no">1</span>いろいろな角度から写真を撮る</h2>
+    <p class="sub">写真が多く、向きがそろっているほど、AIが形と寸法を正確に読み取れます。写真はこの端末の中だけで使い、アプリからはどこにも送信しません。</p>
+    <details class="guide" open>
+      <summary>上手な撮り方</summary>
+      <ul>
+        <li><b>定規を部品のすぐ横に、部品と同じ高さで置く</b>（目盛りが写真の寸法の基準になります）</li>
+        <li>正面・上面・側面・底面は、<b>真正面・真上から</b>撮る。少し離れてズームすると、ゆがみが減ります</li>
+        <li>無地で部品と違う色の背景（白い紙など）の上で、影が少ない明るい場所で撮る</li>
+        <li>穴・爪・はめ合い部分は<b>アップ</b>でも撮る。折れた部品は、折れ口と相手側の部品も撮る</li>
+      </ul>
+    </details>
+    <div id="drop">ここに写真をドロップ、またはクリックして選択（複数可・スマホはカメラも使えます）
       <input id="file" type="file" accept="image/*" multiple hidden>
     </div>
     <div id="photos"></div>
+    <div id="coverage"></div>
   </section>
 
   <section id="s2">
-    <h2><span class="no">2</span>形を選ぶ</h2>
-    <p class="sub">近い形のテンプレートを選ぶか、AI（Claude / Gemini）に写真を見せて作ってもらった「部品データ」を読み込みます。</p>
-    <div id="templates"></div>
-    <details id="aiBox">
-      <summary>AIで作った部品データを使う（テンプレートにない形のとき）</summary>
-      <ol class="how">
-        <li>「AIへの依頼文をコピー」を押す</li>
-        <li>Claude または Gemini に、依頼文を貼り付けて部品の写真を添付して送る（Claudeスキル / Gemini Gem を入れていれば写真だけでOK）</li>
-        <li>返ってきたJSON（<code>{</code> から <code>}</code> まで）を下の欄に貼って「読み込む」</li>
-      </ol>
-      <div class="row">
-        <button id="copyPrompt">AIへの依頼文をコピー</button>
-        <label class="btn">JSONファイルを開く<input id="specFile" type="file" accept=".json,application/json" hidden></label>
-      </div>
-      <textarea id="specText" placeholder='{ "format": "3d-tools/part@1", ... }'></textarea>
-      <div class="row"><button id="loadSpec" class="primary">読み込む</button><span id="specMsg" class="muted"></span></div>
-    </details>
+    <h2><span class="no">2</span>AI（Gemini / Claude）に写真を送る</h2>
+    <p class="sub">写真の向きを選んだら、依頼文をコピーしてAIのチャットに貼り、<b>写真を番号の順に</b>すべて添付して送ります。</p>
+    <label class="memo-label" for="partMemo">部品についてのメモ（任意）</label>
+    <input type="text" id="partMemo" class="memo" placeholder="例：洗濯機のフタのヒンジ。片方の爪が折れている。車内で使う など">
+    <div class="row">
+      <button id="copyFull" class="primary">依頼文をコピー（通常のAIチャット用）</button>
+      <button id="copyList">写真の一覧だけコピー（Gem・スキルを使う場合）</button>
+    </div>
+    <p id="aiMsg" class="muted"></p>
   </section>
 
   <section id="s3">
-    <h2><span class="no">3</span>寸法を測って入力する</h2>
-    <p class="sub" id="partDesc">テンプレートを選ぶと寸法図が出ます。図の青いボックスに実測値（mm）を入れると、右の3Dが更新されます。</p>
+    <h2><span class="no">3</span>AIが作った部品データを貼る</h2>
+    <p class="sub">AIの返事をまるごと（説明文ごと）貼っても大丈夫です。写真を追加してAIが作り直したときも、ここに貼り直します。</p>
+    <textarea id="specText" placeholder='AIの返事、または { "format": "3d-tools/part@1", ... } を貼り付け'></textarea>
+    <div class="row">
+      <button id="loadSpec" class="primary">読み込む</button>
+      <label class="btn">保存したJSONを開く<input id="specFile" type="file" accept=".json,application/json" hidden></label>
+      <span id="specMsg" class="muted"></span>
+    </div>
+    <div id="errBox" class="errbox" hidden>
+      <pre id="errText"></pre>
+      <div class="row"><button id="copyError">エラーをAIに伝える文をコピー</button><span id="errMsg" class="muted"></span></div>
+    </div>
+  </section>
+
+  <section id="s4">
+    <h2><span class="no">4</span>大事な寸法を測って確かめる</h2>
+    <p class="sub" id="partDesc">部品データを読み込むと、寸法図と3Dモデルが出ます。</p>
+    <div id="aiNotes"></div>
     <div class="work">
       <div>
         <p class="panel-title" id="partName">寸法図</p>
-        <div id="drawingWrap"><div class="stage" id="stage"></div></div>
-        <p class="mobile-tip">図の記号（D、H など）を見ながら、下の表に実測値を入れてください。</p>
+        <div id="drawingWrap"><div class="stage" id="stage"><p class="empty">まだ部品データがありません（手順3で読み込みます）</p></div></div>
+        <p class="mobile-tip">図の記号（D、H など）を見ながら、下の表で値を確かめてください。オレンジは要実測です。</p>
         <div class="photo-ref" id="photoRef"></div>
       </div>
       <div>
@@ -190,17 +237,17 @@
     <table class="params" id="paramTable"></table>
   </section>
 
-  <section id="s4">
-    <h2><span class="no">4</span>Bambu Studio の設定を確認する</h2>
-    <p class="sub">形と大きさから、Bambu Studio で変えるとよい設定を出しています（ノズル0.4mm・標準プリセット前提）。寸法を変えると更新されます。</p>
+  <section id="s5">
+    <h2><span class="no">5</span>Bambu Studio の設定を確認する</h2>
+    <p class="sub">形と大きさから、Bambu Studio で変えるとよい設定を出しています（ノズル0.4mm・標準プリセット前提）。寸法を変えると更新されます。「AIの指示」はAIが用途や写真から決めた設定です。</p>
     <table class="advice" id="adviceTable"></table>
     <ul class="notes" id="adviceNotes"></ul>
     <div class="row"><button id="copyAdvice">設定メモをコピー</button><span id="adviceMsg" class="muted"></span></div>
   </section>
 
-  <section id="s5">
-    <h2><span class="no">5</span>STLを書き出す</h2>
-    <p class="sub">STLを Bambu Studio に読み込み、手順4の設定にしてスライス・印刷します。寸法を入れた部品データ(JSON)も保存しておくと、あとで作り直せます（設定メモも入ります）。</p>
+  <section id="s6">
+    <h2><span class="no">6</span>STLを書き出す</h2>
+    <p class="sub">STLを Bambu Studio に読み込み、手順5の設定にしてスライス・印刷します。寸法を入れた部品データ(JSON)も保存しておくと、あとで作り直せます（設定メモも入ります）。</p>
     <div class="row">
       <input type="text" class="fname" id="fname" value="part">
       <button id="dlStl" class="primary" disabled>STLをダウンロード</button>
@@ -209,12 +256,11 @@
     </div>
   </section>
 </main>
-<footer>3D Tools 部品複製 v0.2 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></footer>
+<footer>3D Tools 部品複製 v0.3 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></footer>
 
 <script src="vendor.js"></script>
 <script src="mesh.js"></script>
 <script src="print-advice.js"></script>
-<script src="templates.js"></script>
 <script src="ai-prompt.js"></script>
 <script src="app.js"></script>
 </body>

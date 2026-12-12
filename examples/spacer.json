@@ -1,0 +1,81 @@
+{
+  "format": "3d-tools/part@1",
+  "id": "spacer",
+  "name": "スペーサー・カラー（筒）",
+  "description": "穴の空いた円筒。ネジのスペーサー、軸のカラー、ブッシュなど。（見本データ）",
+  "print": {
+    "notes": [
+      "高さが小さく内径が細いスペーサーは、穴が小さめに出やすいので、試し刷りでネジが通るか確認してください。"
+    ]
+  },
+  "params": [
+    {
+      "id": "D",
+      "label": "外径",
+      "default": 12,
+      "min": 1,
+      "max": 300,
+      "unit": "mm",
+      "hint": "ノギスの外側ジョーで一番太いところ",
+      "source": "measure"
+    },
+    {
+      "id": "d",
+      "label": "内径（穴）",
+      "default": 5,
+      "min": 0,
+      "max": 290,
+      "unit": "mm",
+      "hint": "ノギスの内側ジョー。0にすると穴なし",
+      "source": "measure"
+    },
+    {
+      "id": "H",
+      "label": "高さ",
+      "default": 10,
+      "min": 0.4,
+      "max": 300,
+      "unit": "mm",
+      "hint": "端面から端面まで",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "c",
+      "label": "穴のすき間",
+      "default": 0.2,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "unit": "mm",
+      "hint": "3Dプリンタは穴が小さめに出るので少し足す（0.1〜0.3）",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    }
+  ],
+  "drawing": {
+    "viewBox": "0 0 400 260",
+    "svg": "<rect class=\"part\" x=\"130\" y=\"60\" width=\"140\" height=\"150\"/>\n<line class=\"hidden\" x1=\"175\" y1=\"60\" x2=\"175\" y2=\"210\"/>\n<line class=\"hidden\" x1=\"225\" y1=\"60\" x2=\"225\" y2=\"210\"/>\n<line class=\"center\" x1=\"200\" y1=\"45\" x2=\"200\" y2=\"225\"/>\n<line class=\"ext\" x1=\"130\" y1=\"60\" x2=\"130\" y2=\"28\"/><line class=\"ext\" x1=\"270\" y1=\"60\" x2=\"270\" y2=\"28\"/>\n<line class=\"dim\" x1=\"130\" y1=\"35\" x2=\"270\" y2=\"35\"/>\n<line class=\"dim\" x1=\"175\" y1=\"235\" x2=\"225\" y2=\"235\"/>\n<line class=\"ext\" x1=\"175\" y1=\"210\" x2=\"175\" y2=\"242\"/><line class=\"ext\" x1=\"225\" y1=\"210\" x2=\"225\" y2=\"242\"/>\n<line class=\"ext\" x1=\"270\" y1=\"60\" x2=\"320\" y2=\"60\"/><line class=\"ext\" x1=\"270\" y1=\"210\" x2=\"320\" y2=\"210\"/>\n<line class=\"dim\" x1=\"312\" y1=\"60\" x2=\"312\" y2=\"210\"/>\n<text class=\"lbl\" x=\"200\" y=\"28\">D</text><text class=\"lbl\" x=\"200\" y=\"254\">d</text><text class=\"lbl\" x=\"330\" y=\"140\">H</text>",
+    "anchors": {
+      "D": [
+        200,
+        22
+      ],
+      "d": [
+        262,
+        247
+      ],
+      "H": [
+        350,
+        135
+      ],
+      "c": [
+        60,
+        240
+      ]
+    }
+  },
+  "code": "const { cylinder } = jscad.primitives;\nconst { subtract } = jscad.booleans;\nconst outer = cylinder({ radius: p.D / 2, height: p.H, center: [0, 0, p.H / 2], segments: 128 });\nif (p.d <= 0) return outer;\nconst hole = cylinder({ radius: (p.d + p.c) / 2, height: p.H + 2, center: [0, 0, p.H / 2], segments: 96 });\nreturn subtract(outer, hole);"
+}

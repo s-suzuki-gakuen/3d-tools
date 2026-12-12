@@ -2,7 +2,7 @@
 //   docs/ai-prompt.js                              … Webアプリの「AIへの依頼文をコピー」
 //   skills/photo-to-stl/references/part-designer.md … Claudeスキル
 //   skills/photo-to-stl/scripts/spec-to-stl.mjs     … Claudeスキル用のSTL出力コマンド
-//   gemini/gem-instructions.md                      … Gemini Gem の「カスタム指示」
+//   gemini/gem-instructions.md                      … Gemini のスキル／Gem の指示文
 // 実行: npm run build:prompt
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 
@@ -25,10 +25,11 @@ copyFileSync(url('docs/print-advice.js'), url('skills/photo-to-stl/scripts/print
 // 3. Gemini Gem
 const gem = md + `
 
-## Gemini（Gem）での補足
-- このGemではSTLファイルを直接作らない。部品データJSONを出し、3D Tools のWebアプリ（部品複製）で寸法入力とSTL書き出しをしてもらう
-- WebアプリのURL: https://<GitHubユーザー名>.github.io/3d-tools/
-- JSONは必ず1つの \`\`\`json コードブロックにまとめ、途中で省略しない（「...」で略さない）
+## Gemini（スキル／Gem）での補足
+- ここではSTLファイルを直接作らない。部品データJSONを出し、3D Tools のWebアプリで大事な寸法の実測とSTL書き出しをしてもらう
+- WebアプリのURL: https://shimuka517-web.github.io/3d-tools/
+- JSONは必ず1つの \`\`\`json コードブロックにまとめ、途中で省略しない（「...」で略さない）。長くなっても全部出す
+- ユーザーがWebアプリの「エラーをAIに伝える文」を送ってきたら、エラーの原因を直したJSONを全部出し直す
 `;
 mkdirSync(url('gemini'), { recursive: true });
 writeFileSync(url('gemini/gem-instructions.md'), `<!-- ${AUTO} -->\n\n${gem}`);

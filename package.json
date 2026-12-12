@@ -1,12 +1,12 @@
 {
   "name": "3d-tools",
-  "version": "0.2.0",
-  "description": "3Dプリント用の自作ツール集。部品複製: 写真と実測寸法から部品のSTLとBambu Studio設定メモを作る",
+  "version": "0.3.0",
+  "description": "3Dプリント用の自作ツール集。部品複製: いろいろな角度の写真からAIが形と寸法を読み取り、部品のSTLとBambu Studio設定メモを作る",
   "scripts": {
     "build:vendor": "esbuild tools/vendor-entry.js --bundle --minify --format=iife --outfile=docs/vendor.js",
     "build:prompt": "node tools/build-prompt.mjs",
     "build": "npm run build:vendor && npm run build:prompt",
-    "test": "node tools/test-templates.mjs"
+    "test": "node tools/test-examples.mjs"
   },
   "keywords": [],
   "author": "",

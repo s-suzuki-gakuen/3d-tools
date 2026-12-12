@@ -15,7 +15,8 @@
       "min": 2,
       "max": 40,
       "unit": "mm",
-      "hint": "ノギスでケーブルの直径を測る"
+      "hint": "ノギスでケーブルの直径を測る",
+      "source": "measure"
     },
     {
       "id": "w",
@@ -24,7 +25,10 @@
       "min": 3,
       "max": 50,
       "unit": "mm",
-      "hint": "ケーブルの長さ方向の幅"
+      "hint": "ケーブルの長さ方向の幅",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
     },
     {
       "id": "t",
@@ -34,7 +38,10 @@
       "max": 6,
       "step": 0.1,
       "unit": "mm",
-      "hint": "1.6〜2.4がしなりやすく丈夫"
+      "hint": "1.6〜2.4がしなりやすく丈夫",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
     },
     {
       "id": "L",
@@ -43,7 +50,10 @@
       "min": 6,
       "max": 40,
       "unit": "mm",
-      "hint": "リングの横から先端まで"
+      "hint": "リングの横から先端まで",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
     },
     {
       "id": "h",
@@ -52,7 +62,8 @@
       "min": 0,
       "max": 8,
       "unit": "mm",
-      "hint": "ネジ径＋0.3〜0.5"
+      "hint": "ネジ径＋0.3〜0.5",
+      "source": "measure"
     }
   ],
   "drawing": {
@@ -90,5 +101,13 @@
       "爪の開口部を上にした向きのまま印刷します（リングの層が横向きにならず、しなっても割れにくい）。"
     ]
   },
-  "code": "const { circle, rectangle, cylinder } = jscad.primitives;\nconst { union, subtract } = jscad.booleans;\nconst { extrudeLinear } = jscad.extrusions;\nconst { translate, rotateX } = jscad.transforms;\nconst R = p.d / 2 + p.t;\nconst ring = subtract(\n  circle({ radius: R, segments: 96 }),\n  circle({ radius: p.d / 2, segments: 96 }),\n  rectangle({ size: [p.d * 0.7, R], center: [0, R / 2 + p.d * 0.25] })\n);\nconst tab = rectangle({ size: [R + p.L, p.t], center: [(R + p.L) / 2, -R + p.t / 2] });\nlet body = extrudeLinear({ height: p.w }, union(ring, tab));\nif (p.h > 0) {\n  const hole = translate([R + p.L / 2, -R + p.t / 2, p.w / 2], rotateX(Math.PI / 2, cylinder({ radius: p.h / 2, height: p.t * 4, segments: 48 })));\n  body = subtract(body, hole);\n}\nreturn body;"
+  "code": "const { circle, rectangle, cylinder } = jscad.primitives;\nconst { union, subtract } = jscad.booleans;\nconst { extrudeLinear } = jscad.extrusions;\nconst { translate, rotateX } = jscad.transforms;\nconst R = p.d / 2 + p.t;\nconst ring = subtract(\n  circle({ radius: R, segments: 96 }),\n  circle({ radius: p.d / 2, segments: 96 }),\n  rectangle({ size: [p.d * 0.7, R], center: [0, R / 2 + p.d * 0.25] })\n);\nconst tab = rectangle({ size: [R + p.L, p.t], center: [(R + p.L) / 2, -R + p.t / 2] });\nlet body = extrudeLinear({ height: p.w }, union(ring, tab));\nif (p.h > 0) {\n  const hole = translate([R + p.L / 2, -R + p.t / 2, p.w / 2], rotateX(Math.PI / 2, cylinder({ radius: p.h / 2, height: p.t * 4, segments: 48 })));\n  body = subtract(body, hole);\n}\nreturn body;",
+  "photos": [
+    {
+      "no": 1,
+      "view": "正面",
+      "used": "C型の形と開口部（見本）"
+    }
+  ],
+  "morePhotos": []
 }

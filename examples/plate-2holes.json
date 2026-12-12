@@ -1,0 +1,107 @@
+{
+  "format": "3d-tools/part@1",
+  "id": "plate-2holes",
+  "name": "穴あきプレート",
+  "description": "角の丸い板に穴が2つ。ステー、補修板、取付けプレートなど。（見本データ）",
+  "params": [
+    {
+      "id": "L",
+      "label": "長さ",
+      "default": 60,
+      "min": 2,
+      "max": 300,
+      "unit": "mm",
+      "hint": "",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "W",
+      "label": "幅",
+      "default": 20,
+      "min": 2,
+      "max": 300,
+      "unit": "mm",
+      "hint": "",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "T",
+      "label": "厚み",
+      "default": 3,
+      "min": 0.4,
+      "max": 50,
+      "unit": "mm",
+      "hint": "",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "P",
+      "label": "穴の間隔（中心〜中心）",
+      "default": 44,
+      "min": 0,
+      "max": 300,
+      "unit": "mm",
+      "hint": "穴の外側どうし − 穴径 で求めると測りやすい",
+      "source": "measure"
+    },
+    {
+      "id": "h",
+      "label": "穴の直径",
+      "default": 4.5,
+      "min": 0,
+      "max": 50,
+      "unit": "mm",
+      "hint": "0で穴なし",
+      "source": "measure"
+    },
+    {
+      "id": "R",
+      "label": "角の丸み（半径）",
+      "default": 4,
+      "min": 0,
+      "max": 100,
+      "unit": "mm",
+      "hint": "角が四角なら0",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    }
+  ],
+  "drawing": {
+    "viewBox": "0 0 400 260",
+    "svg": "<rect class=\"part\" x=\"60\" y=\"80\" width=\"280\" height=\"100\" rx=\"20\"/>\n<circle class=\"part\" cx=\"105\" cy=\"130\" r=\"14\"/><circle class=\"part\" cx=\"295\" cy=\"130\" r=\"14\"/>\n<line class=\"center\" x1=\"105\" y1=\"105\" x2=\"105\" y2=\"155\"/><line class=\"center\" x1=\"295\" y1=\"105\" x2=\"295\" y2=\"155\"/>\n<line class=\"ext\" x1=\"60\" y1=\"80\" x2=\"60\" y2=\"40\"/><line class=\"ext\" x1=\"340\" y1=\"80\" x2=\"340\" y2=\"40\"/>\n<line class=\"dim\" x1=\"60\" y1=\"47\" x2=\"340\" y2=\"47\"/>\n<line class=\"ext\" x1=\"105\" y1=\"155\" x2=\"105\" y2=\"215\"/><line class=\"ext\" x1=\"295\" y1=\"155\" x2=\"295\" y2=\"215\"/>\n<line class=\"dim\" x1=\"105\" y1=\"208\" x2=\"295\" y2=\"208\"/>\n<line class=\"ext\" x1=\"340\" y1=\"80\" x2=\"372\" y2=\"80\"/><line class=\"ext\" x1=\"340\" y1=\"180\" x2=\"372\" y2=\"180\"/>\n<line class=\"dim\" x1=\"365\" y1=\"80\" x2=\"365\" y2=\"180\"/>\n<line class=\"dim\" x1=\"115\" y1=\"120\" x2=\"135\" y2=\"100\"/>\n<line class=\"dim\" x1=\"74\" y1=\"94\" x2=\"62\" y2=\"82\"/>\n<text class=\"lbl\" x=\"200\" y=\"40\">L</text><text class=\"lbl\" x=\"200\" y=\"228\">P</text><text class=\"lbl\" x=\"382\" y=\"135\">W</text>\n<text class=\"lbl\" x=\"142\" y=\"98\">h</text><text class=\"lbl\" x=\"60\" y=\"74\">R</text>\n<text class=\"note\" x=\"20\" y=\"252\">T = 板の厚み（奥行き）</text>",
+    "anchors": {
+      "L": [
+        255,
+        30
+      ],
+      "P": [
+        255,
+        228
+      ],
+      "W": [
+        370,
+        210
+      ],
+      "h": [
+        175,
+        95
+      ],
+      "R": [
+        22,
+        72
+      ],
+      "T": [
+        185,
+        248
+      ]
+    }
+  },
+  "code": "const { roundedRectangle, rectangle, cylinder } = jscad.primitives;\nconst { extrudeLinear } = jscad.extrusions;\nconst { subtract } = jscad.booleans;\nconst r = Math.min(p.R, p.W / 2 - 0.01, p.L / 2 - 0.01);\nconst outline = r > 0.05\n  ? roundedRectangle({ size: [p.L, p.W], roundRadius: r, segments: 64 })\n  : rectangle({ size: [p.L, p.W] });\nlet plate = extrudeLinear({ height: p.T }, outline);\nif (p.h > 0) {\n  const holes = [-p.P / 2, p.P / 2].map(x =>\n    cylinder({ radius: p.h / 2, height: p.T + 2, center: [x, 0, p.T / 2], segments: 64 }));\n  plate = subtract(plate, ...holes);\n}\nreturn plate;"
+}

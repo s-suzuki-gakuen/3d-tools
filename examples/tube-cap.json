@@ -1,0 +1,113 @@
+{
+  "format": "3d-tools/part@1",
+  "id": "tube-cap",
+  "name": "パイプのキャップ（差し込み式）",
+  "description": "パイプや椅子の脚の先に差し込むフタ。家具の脚キャップ、パイプ端の保護など。（見本データ）",
+  "print": {
+    "notes": [
+      "差し込み部は少ししなる方が抜けにくくなります。PETG（さらに柔らかくしたいなら TPU）がおすすめです。"
+    ]
+  },
+  "params": [
+    {
+      "id": "D",
+      "label": "パイプの外径",
+      "default": 25,
+      "min": 2,
+      "max": 200,
+      "unit": "mm",
+      "hint": "フタの丸い部分の大きさになる",
+      "source": "measure"
+    },
+    {
+      "id": "d",
+      "label": "パイプの内径",
+      "default": 22,
+      "min": 1,
+      "max": 199,
+      "unit": "mm",
+      "hint": "ここに差し込む部分の太さになる",
+      "source": "measure"
+    },
+    {
+      "id": "T",
+      "label": "フタの厚み",
+      "default": 3,
+      "min": 0.6,
+      "max": 50,
+      "unit": "mm",
+      "hint": "",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "L",
+      "label": "差し込む深さ",
+      "default": 12,
+      "min": 1,
+      "max": 100,
+      "unit": "mm",
+      "hint": "",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "w",
+      "label": "差し込み部の肉厚",
+      "default": 1.6,
+      "min": 0.8,
+      "max": 20,
+      "unit": "mm",
+      "hint": "中を空洞にして少しだけしなるようにする",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    },
+    {
+      "id": "c",
+      "label": "はめあい調整",
+      "default": 0.1,
+      "min": -0.5,
+      "max": 1,
+      "step": 0.05,
+      "unit": "mm",
+      "hint": "＋で細く（ゆるく）、−で太く（きつく）",
+      "source": "photo",
+      "confidence": "medium",
+      "basis": "見本データのため仮の値"
+    }
+  ],
+  "drawing": {
+    "viewBox": "0 0 400 260",
+    "svg": "<rect class=\"part\" x=\"110\" y=\"60\" width=\"180\" height=\"26\"/>\n<path class=\"part\" d=\"M128 86 L128 200 L272 200 L272 86\"/>\n<path class=\"hidden\" d=\"M144 86 L144 186 L256 186 L256 86\"/>\n<line class=\"center\" x1=\"200\" y1=\"45\" x2=\"200\" y2=\"215\"/>\n<line class=\"ext\" x1=\"110\" y1=\"60\" x2=\"110\" y2=\"30\"/><line class=\"ext\" x1=\"290\" y1=\"60\" x2=\"290\" y2=\"30\"/>\n<line class=\"dim\" x1=\"110\" y1=\"37\" x2=\"290\" y2=\"37\"/>\n<line class=\"ext\" x1=\"128\" y1=\"200\" x2=\"128\" y2=\"235\"/><line class=\"ext\" x1=\"272\" y1=\"200\" x2=\"272\" y2=\"235\"/>\n<line class=\"dim\" x1=\"128\" y1=\"228\" x2=\"272\" y2=\"228\"/>\n<line class=\"ext\" x1=\"290\" y1=\"60\" x2=\"330\" y2=\"60\"/><line class=\"ext\" x1=\"290\" y1=\"86\" x2=\"330\" y2=\"86\"/>\n<line class=\"dim\" x1=\"322\" y1=\"60\" x2=\"322\" y2=\"86\"/>\n<line class=\"ext\" x1=\"272\" y1=\"200\" x2=\"330\" y2=\"200\"/>\n<line class=\"dim\" x1=\"322\" y1=\"86\" x2=\"322\" y2=\"200\"/>\n<text class=\"lbl\" x=\"200\" y=\"30\">D</text><text class=\"lbl\" x=\"200\" y=\"248\">d</text>\n<text class=\"lbl\" x=\"334\" y=\"78\">T</text><text class=\"lbl\" x=\"334\" y=\"148\">L</text>\n<text class=\"note\" x=\"14\" y=\"150\">w = 差し込み部の肉厚</text>",
+    "anchors": {
+      "D": [
+        255,
+        22
+      ],
+      "d": [
+        255,
+        248
+      ],
+      "T": [
+        370,
+        72
+      ],
+      "L": [
+        370,
+        145
+      ],
+      "w": [
+        60,
+        175
+      ],
+      "c": [
+        60,
+        215
+      ]
+    }
+  },
+  "code": "const { cylinder } = jscad.primitives;\nconst { union, subtract } = jscad.booleans;\nconst plugR = (p.d - p.c) / 2;\nconst cap = cylinder({ radius: p.D / 2, height: p.T, center: [0, 0, p.T / 2], segments: 128 });\nconst plug = cylinder({ radius: plugR, height: p.L, center: [0, 0, p.T + p.L / 2], segments: 128 });\nconst innerR = plugR - p.w;\nlet body = union(cap, plug);\nif (innerR > 0.5) {\n  body = subtract(body, cylinder({ radius: innerR, height: p.L + 1, center: [0, 0, p.T + (p.L + 1) / 2], segments: 96 }));\n}\nreturn body;"
+}
