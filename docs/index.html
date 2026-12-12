@@ -2,6 +2,11 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<!-- セキュリティ設定（CSP）: このページ自身のファイル以外は読み込まず、外部への通信は一切しない。
+     unsafe-eval は、AIの「形のプログラム」を Worker（geom-worker.js）の中で動かすためだけに必要。
+     blob: の Worker はこの設定をそのまま引き継ぐので、Worker の中からも通信できない。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D Tools — 部品複製</title>
 <style>
@@ -256,9 +261,10 @@
     </div>
   </section>
 </main>
-<footer>3D Tools 部品複製 v0.3 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></footer>
+<footer>3D Tools 部品複製 v0.4 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></footer>
 
 <script src="vendor.js"></script>
+<script src="geom-worker.js"></script>
 <script src="mesh.js"></script>
 <script src="print-advice.js"></script>
 <script src="ai-prompt.js"></script>

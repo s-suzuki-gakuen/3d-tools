@@ -16,7 +16,7 @@
 
 ## 使い方（Webアプリ）
 
-1. https://shimuka517-web.github.io/3d-tools/ を開く（または `docs/index.html`）
+1. 公開URL（GitHub Pages）を開く
 2. **写真を撮って入れる**：正面・上面・側面・底面・斜め・細部のアップなど。定規を部品の横に同じ高さで置く。
    写真ごとに向きと「定規が写っている」を選ぶと、**写真の充実度**と、次に撮ると精度が上がる角度が出ます
 3. **AIに送る**：「依頼文をコピー」（スキル／Gem を使うなら「写真の一覧だけコピー」）→ AIのチャットに貼り、写真を番号順に添付して送る
@@ -45,10 +45,12 @@
 ├── docs/                    Webアプリ本体（GitHub Pages で公開するフォルダ）
 │   ├── index.html           画面
 │   ├── app.js               写真・寸法入力・3D表示・STL出力の処理
+│   ├── geom-worker.js       AIの形のプログラムを画面から切り離して動かす仕組み（Web Worker）
 │   ├── mesh.js              すき間のないメッシュ化とSTL書き出し（Nodeと共通）
 │   ├── print-advice.js      Bambu Studio の設定アドバイス（Nodeと共通）
 │   ├── ai-prompt.js         「AIへの依頼文」（自動生成）
-│   └── vendor.js            three.js + JSCAD をまとめたもの（自動生成）
+│   ├── vendor.js            three.js をまとめたもの（自動生成）
+│   └── vendor-jscad.js      JSCAD（形の計算）をまとめたもの。Worker 内だけで使う（自動生成）
 ├── prompts/part-designer.md AIへの指示の元データ（ここを直す）
 ├── skills/photo-to-stl/     Claudeスキル
 ├── gemini/                  Gemini Gem 用の指示文と作り方
@@ -58,6 +60,15 @@
 ```
 
 ## 開発
+
+### 手元で動かす
+安全のため形の計算を Web Worker で動かしているので、`docs/index.html` をダブルクリックで開くと計算できません。簡易サーバーで開きます。
+
+```bash
+cd docs && python3 -m http.server 8000   # → ブラウザで http://localhost:8000/
+```
+
+### コマンド
 
 ```bash
 npm install          # ライブラリを入れる
@@ -89,6 +100,14 @@ node tools/spec-to-stl.mjs examples/cable-clip.json clip.stl d=10   # コマン�
 - [ ] 設定入りの 3MF（Bambu Studio のプロジェクト）での書き出し — 読み込むだけで積層ピッチやサポートが設定済みになる
 - [ ] 3D Tools に別のツールを追加（例: 収納トレイ・工具ホルダーの生成）
 - [ ] まれに残るメッシュの小さなすき間（ブーリアン演算由来）を完全になくす
+
+## セキュリティ
+
+- 静的なページで、写真・寸法・作ったデータをどこにも送信しません。外部のサイトから何も読み込みません
+- CSP（Content-Security-Policy）で、ページ自身のファイル以外の読み込みと、すべての通信を禁止しています
+- AIが書いた「形のプログラム」は Web Worker の中で動かし、画面・写真・通信・ページ移動に触れられないようにしています。10秒で終わらないものは止めます
+
+詳しくは `docs/index.html` 先頭のCSPと `docs/geom-worker.js` のコメントを見てください。
 
 ## ライセンス
 

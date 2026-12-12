@@ -13,7 +13,7 @@
     spec: null,        // 現在の部品データ
     values: {},        // id -> 数値
     measured: new Set(), // ユーザーが値を入れた「要実測」の寸法
-    geom: null         // 直近に作れた JSCAD geom3
+    tris: null         // 直近に作れた形（三角形の配列）
   };
 
   // 撮影の向き（AIへの写真一覧にもこの名前を使う）
@@ -315,59 +315,52 @@
       if (src) { src.innerHTML = ''; src.appendChild(sourceBadge(p)); }
     }
     clearTimeout(rebuildTimer);
+    $('#dlStl').disabled = true;                // 古い形のまま保存されないよう、計算し直すまで押せなくする
     rebuildTimer = setTimeout(rebuild, 250);
   }
 
   // ---------------------------------------------------------------- 形の生成
-  function runSpecCode(spec, values) {
-    // eslint-disable-next-line no-new-func
-    const fn = new Function('p', 'jscad', '"use strict";\n' + spec.code);
-    let out = fn(Object.freeze({ ...values }), window.jscad);
-    if (Array.isArray(out)) {
-      out = out.flat(Infinity);
-      out = out.length === 1 ? out[0] : window.jscad.booleans.union(...out);
-    }
-    if (!out || !window.jscad.geometries.geom3.isA(out)) throw new Error('code が立体（geom3）を返しませんでした');
-    return out;
-  }
-
+  // 形のプログラムは geom-worker.js（画面から切り離した Worker）で動かす
   function msg(text, cls) { const m = $('#msg'); m.textContent = text; m.className = cls || ''; }
 
-  function rebuild() {
+  let buildSeq = 0;
+  async function rebuild() {
     if (!state.spec) return;
+    const my = ++buildSeq;
     const badParams = state.spec.params.filter(p => {
       const v = state.values[p.id];
       return (p.min != null && v < p.min) || (p.max != null && v > p.max);
     });
+    $('#dlStl').disabled = true; $('#dlMemo').disabled = true;
+    msg('形を計算しています…', '');
     try {
       const t0 = performance.now();
-      const g = runSpecCode(state.spec, state.values);
-      const polys = window.jscad.geometries.geom3.toPolygons(g);
-      if (!polys.length) throw new Error('形が空になりました（寸法の組み合わせを確認してください）');
-      state.geom = g;
-      showGeometry(g);
-      const [[x0, y0, z0], [x1, y1, z1]] = window.jscad.measurements.measureBoundingBox(g);
-      const vol = window.jscad.measurements.measureVolume(g);
-      $('#bbox').innerHTML = `外形サイズ <b>${fmt(x1 - x0)} × ${fmt(y1 - y0)} × ${fmt(z1 - z0)}</b> mm ・ 体積 ${fmt(vol / 1000)} cm³`;
+      const res = await window.tools3dGeom.compute(state.spec.code, state.values);
+      if (my !== buildSeq) return;              // もっと新しい入力がある
+      state.tris = res.tris;
+      showGeometry(res.tris);
+      const [sx, sy, sz] = res.size;
+      $('#bbox').innerHTML = `外形サイズ <b>${fmt(sx)} × ${fmt(sy)} × ${fmt(sz)}</b> mm ・ 体積 ${fmt(res.volume / 1000)} cm³`;
       const ms = Math.round(performance.now() - t0);
       const pending = state.spec.params.filter(isMeasure);
       if (badParams.length) msg('範囲外の寸法があります: ' + badParams.map(p => `${p.id}（${p.label}）`).join('、'), 'err');
       else if (pending.length) msg('まだ実測していない「要実測」の寸法があります: ' + pending.map(p => `${p.id}（${p.label}）`).join('、') + '。推定値のままでも書き出せますが、合わない可能性があります。', 'warn');
-      else if (!window.tools3dMesh.isWatertight(triangles(g))) msg(`形を更新しました（${ms} ms）。メッシュに小さなすき間があります — 多くのスライサーは読み込み時に自動修復します`, 'ok');
+      else if (!res.watertight) msg(`形を更新しました（${ms} ms）。メッシュに小さなすき間があります — 多くのスライサーは読み込み時に自動修復します`, 'ok');
       else msg(`形を更新しました（${ms} ms）`, 'ok');
-      renderAdvice(g);
+      renderAdvice(res.tris);
       setError('');
       $('#dlStl').disabled = false; $('#dlSpec').disabled = false; $('#dlMemo').disabled = false;
     } catch (e) {
+      if (my !== buildSeq) return;
+      state.tris = null;
       msg('形を作れませんでした: ' + e.message + '（手順3の「エラーをAIに伝える」でAIに直してもらえます）', 'err');
       setError(`形のプログラム(code)の実行エラー: ${e.message}\n寸法の値: ${Object.entries(state.values).map(([k, v]) => k + '=' + v).join(', ')}`);
-      $('#dlStl').disabled = true; $('#dlMemo').disabled = true;
     }
   }
   // ---------------------------------------------------------------- Bambu Studio の設定アドバイス
   let lastAdvice = null;
-  function renderAdvice(g) {
-    const adv = window.tools3dPrint.advise(triangles(g), state.spec);
+  function renderAdvice(tris) {
+    const adv = window.tools3dPrint.advise(tris, state.spec);
     lastAdvice = adv;
     const t = $('#adviceTable');
     t.innerHTML = '<tr><th>場所</th><th>設定</th><th>おすすめ</th><th>理由</th></tr>';
@@ -397,11 +390,6 @@
 
   const fmt = (n) => (Math.round(n * 100) / 100).toString();
 
-  // 立体 → すき間のない三角形の配列（docs/mesh.js）
-  function triangles(g) {
-    return window.tools3dMesh.watertightTriangles(window.jscad.geometries.geom3.toPolygons(g));
-  }
-
   // ---------------------------------------------------------------- 3D表示
   let renderer, scene, camera, controls, mesh, grid;
   function init3D() {
@@ -429,9 +417,8 @@
   }
 
   let lastSize = 0;
-  function showGeometry(g) {
+  function showGeometry(tris) {
     const THREE = window.THREE;
-    const tris = triangles(g);
     const pos = new Float32Array(tris.length * 9);
     tris.forEach((t, i) => t.forEach((v, j) => pos.set(v, i * 9 + j * 3)));
     const geo = new THREE.BufferGeometry();
@@ -459,7 +446,7 @@
   }
 
   // ---------------------------------------------------------------- STL出力（バイナリ）
-  function toBinarySTL(g, name) { return window.tools3dMesh.binarySTL(triangles(g), name); }
+  function toBinarySTL(tris, name) { return window.tools3dMesh.binarySTL(tris, name); }
 
   function download(blob, filename) {
     const a = document.createElement('a');
@@ -470,8 +457,8 @@
   const baseName = () => ($('#fname').value.trim() || 'part').replace(/[\\/:*?"<>|]+/g, '_');
 
   $('#dlStl').addEventListener('click', () => {
-    if (!state.geom) return;
-    download(new Blob([toBinarySTL(state.geom, baseName())], { type: 'model/stl' }), baseName() + '.stl');
+    if (!state.tris) return;
+    download(new Blob([toBinarySTL(state.tris, baseName())], { type: 'model/stl' }), baseName() + '.stl');
   });
   $('#dlSpec').addEventListener('click', () => {
     const out = JSON.parse(JSON.stringify(state.spec));
@@ -528,13 +515,17 @@
   }
 
   // ---------------------------------------------------------------- 起動
-  if (!window.THREE || !window.jscad || !window.tools3dMesh || !window.tools3dPrint) {
-    msg('ライブラリ（vendor.js / mesh.js / print-advice.js）を読み込めませんでした。', 'err');
+  if (!window.THREE || !window.tools3dGeom || !window.tools3dMesh || !window.tools3dPrint) {
+    msg('ライブラリ（vendor.js / geom-worker.js / mesh.js / print-advice.js）を読み込めませんでした。', 'err');
     return;
   }
   init3D();
   renderPhotos();
+  if (location.protocol === 'file:') {
+    // 安全のため形の計算を Worker で動かしているので、HTMLファイルを直接開くと計算できない
+    msg('このページはファイルを直接開いても形を計算できません。公開URL（https://…github.io/3d-tools/）か、README の「手元で動かす」の方法で開いてください。', 'err');
+  }
 
   // テスト・他ツール用に公開
-  window.tools3d = { state, runSpecCode, toBinarySTL, validateSpec, loadSpec, coverage };
+  window.tools3d = { state, toBinarySTL, validateSpec, loadSpec, coverage };
 })();
