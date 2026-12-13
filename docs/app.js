@@ -131,23 +131,87 @@
     ref.querySelector('.ref-big').src = state.photos[state.activePhoto].url;
   }
 
-  // ---------------------------------------------------------------- AIへの依頼文
-  function photoListText() {
+  // ---------------------------------------------------------------- AIへの依頼文と写真
+  // ブラウザのコピー機能は1回に画像1枚までなので、写真は番号と向きを書き込んだ1枚の画像（まとめ画像）にする
+  function photoListText(withSheet) {
     if (!state.photos.length) return '（写真の一覧：アプリで写真を登録していません。添付した順に写真1、写真2…と数えてください）';
-    const lines = ['【写真の一覧】この順番で写真を添付しています。'];
+    const lines = [withSheet
+      ? '【写真の一覧】写真は1枚の画像にまとめてあり、それぞれの左上に「写真番号・向き」を書いています。'
+      : '【写真の一覧】この順番で写真を添付しています。'];
     state.photos.forEach((ph, i) => lines.push(`写真${i + 1}: ${ph.view || '向き不明'}${ph.ruler ? '（定規あり）' : ''}`));
     const extra = $('#partMemo').value.trim();
     if (extra) lines.push('', '【部品について】' + extra);
     return lines.join('\n');
   }
+  const fullPrompt = (withSheet) => window.TOOLS3D_AI_PROMPT.replace(/\n---\n[\s\S]*$/, '') + '\n\n---\n' + photoListText(withSheet) + '\n\n上の手順で部品データJSONを作ってください。';
+  const shortPrompt = (withSheet) => photoListText(withSheet) + '\n\nこの部品を3Dプリントで複製したいので、部品データJSONを作ってください。';
+
+  const loadImg = (url) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('写真を読み込めませんでした')); im.src = url; });
+
+  /** 写真を格子状に並べた1枚の画像（各写真に番号・向き・定規の有無を書き込む） */
+  async function makeSheet(maxSide) {
+    const imgs = await Promise.all(state.photos.map(p => loadImg(p.url)));
+    const n = imgs.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
+    const cell = Math.floor(maxSide / Math.max(cols, rows)), gap = Math.max(6, Math.round(cell / 80));
+    const W = cols * cell + (cols + 1) * gap, H = rows * cell + (rows + 1) * gap;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+    const fs = Math.max(18, Math.round(cell / 18)), band = Math.round(fs * 1.6);   // 写真の上のラベル帯（写真に重ねない）
+    imgs.forEach((im, i) => {
+      const cx = gap + (i % cols) * (cell + gap), cy = gap + Math.floor(i / cols) * (cell + gap);
+      const ph = state.photos[i];
+      const label = `写真${i + 1}  ${ph.view || '向き不明'}${ph.ruler ? '・定規あり' : ''}`;
+      g.fillStyle = '#2b2b2b';
+      g.fillRect(cx, cy, cell, band);
+      g.fillStyle = '#ffffff';
+      g.font = `bold ${fs}px sans-serif`;
+      g.fillText(label, cx + fs / 2, cy + band / 2 + fs * 0.36);
+      const ah = cell - band;
+      const sc = Math.min(cell / im.naturalWidth, ah / im.naturalHeight);
+      const w = Math.round(im.naturalWidth * sc), h = Math.round(im.naturalHeight * sc);
+      g.drawImage(im, cx + (cell - w) / 2, cy + band + (ah - h) / 2, w, h);
+    });
+    return cv;
+  }
+  const canvasBlob = (cv, type, q) => new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('画像を作れませんでした'))), type, q));
+  const SHEET_COPY_SIDE = 3000;   // コピー用（PNG）。大きすぎると貼り付け先で受け付けないことがある
+  const SHEET_SAVE_SIDE = 4096;   // 保存用（JPEG）
+
+  async function copyWithSheet(text, msgEl) {
+    if (!state.photos.length) { msgEl.textContent = '手順1で写真を入れてください。'; return; }
+    // ClipboardItem に Promise を渡すと、クリック直後の許可を保ったまま画像を作れる
+    const png = makeSheet(SHEET_COPY_SIDE).then(cv => canvasBlob(cv, 'image/png'));
+    const items = { 'image/png': png };
+    if (text != null) items['text/plain'] = new Blob([text], { type: 'text/plain' });
+    try {
+      await navigator.clipboard.write([new ClipboardItem(items)]);
+      msgEl.textContent = text != null
+        ? `依頼文と写真（${state.photos.length}枚を1枚にまとめた画像）をコピーしました。AIのチャットに貼り付けて送ってください。文字か写真のどちらかしか入らなかったときは、「写真だけコピー」を押してもう一度貼り付けてください。`
+        : `写真（${state.photos.length}枚を1枚にまとめた画像）をコピーしました。AIのチャットに貼り付けてください。`;
+    } catch (e) {
+      // 画像のコピーに対応していないブラウザ → 文字だけでもコピーする
+      if (text != null) await copyText(text, msgEl);
+      msgEl.textContent += '（このブラウザでは写真をコピーできませんでした。「まとめた写真を保存」で保存した画像を添付してください）';
+    }
+  }
+
   async function copyText(text, msgEl) {
-    try { await navigator.clipboard.writeText(text); msgEl.textContent = 'コピーしました。AIのチャットに貼り付け、写真を番号順に添付して送ってください。'; }
+    try { await navigator.clipboard.writeText(text); msgEl.textContent = 'コピーしました。AIのチャットに貼り付け、写真を番号の順に添付して送ってください。'; }
     catch { $('#specText').value = text; msgEl.textContent = 'コピーできなかったので、手順3の欄に表示しました。全選択してコピーしてください。'; }
   }
-  $('#copyFull').addEventListener('click', () =>
-    copyText(window.TOOLS3D_AI_PROMPT.replace(/\n---\n[\s\S]*$/, '') + '\n\n---\n' + photoListText() + '\n\n上の手順で部品データJSONを作ってください。', $('#aiMsg')));
-  $('#copyList').addEventListener('click', () =>
-    copyText(photoListText() + '\n\nこの部品を3Dプリントで複製したいので、部品データJSONを作ってください。', $('#aiMsg')));
+
+  $('#copyFull').addEventListener('click', () => copyWithSheet(fullPrompt(true), $('#aiMsg')));
+  $('#copyList').addEventListener('click', () => copyWithSheet(shortPrompt(true), $('#aiMsg')));
+  $('#copyPhotos').addEventListener('click', () => copyWithSheet(null, $('#aiMsg')));
+  $('#copyTextOnly').addEventListener('click', () => copyText(fullPrompt(false), $('#aiMsg')));
+  $('#saveSheet').addEventListener('click', async () => {
+    if (!state.photos.length) { $('#aiMsg').textContent = '手順1で写真を入れてください。'; return; }
+    const blob = await canvasBlob(await makeSheet(SHEET_SAVE_SIDE), 'image/jpeg', 0.92);
+    download(blob, baseName() + '_写真まとめ.jpg');
+    $('#aiMsg').textContent = 'まとめた写真を保存しました。AIのチャットにこの画像を添付してください。';
+  });
 
   // ---------------------------------------------------------------- 部品データの検証と読み込み
   function validateSpec(s) {
