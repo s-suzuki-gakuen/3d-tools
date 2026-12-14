@@ -5,6 +5,7 @@
 //   node tools/spec-to-stl.mjs part.json                 → part.stl
 //   node tools/spec-to-stl.mjs part.json out.stl D=12 H=8 → 寸法を上書きして出力
 // STLと一緒に「<名前>_BambuStudio設定.txt」（印刷設定メモ）も書き出します。
+// STLには部品データ（寸法）が埋め込まれるので、Webアプリの手順3で開くと寸法が戻ります。
 //
 // 必要: npm install（@jscad/modeling）
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -19,6 +20,17 @@ const meshPath = ['../docs/mesh.js', './mesh.js'].map(p => new URL(p, import.met
 const mesh = require(fileURLToPath(meshPath));
 const advicePath = ['../docs/print-advice.js', './print-advice.js'].map(p => new URL(p, import.meta.url)).find(u => existsSync(u));
 const printAdvice = require(fileURLToPath(advicePath));
+const dataPath = ['../docs/stl-data.js', './stl-data.js'].map(p => new URL(p, import.meta.url)).find(u => existsSync(u));
+const stlData = require(fileURLToPath(dataPath));
+
+/** 部品データ入りのSTL（Webアプリと同じ形式。アプリで開くと寸法が戻る） */
+export async function toBinarySTLWithData(geom, spec, values) {
+  const out = JSON.parse(JSON.stringify(spec));
+  out.params.forEach(p => { if (values && p.id in values) p.default = values[p.id]; });
+  out.savedAt = new Date().toLocaleString('ja-JP');
+  const buf = await stlData.encode(toTriangles(geom), JSON.stringify(out));
+  return { buffer: Buffer.from(buf), triangles: new DataView(buf).getUint32(80, true) };
+}
 
 /** Bambu Studio の設定アドバイス（docs/print-advice.js と同じ判定） */
 export function bambuAdvice(geom, spec) {
@@ -70,7 +82,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (m) overrides[m[1]] = parseFloat(m[2]); else outPath = a;
   }
   const { geom, values } = buildGeometry(spec, overrides);
-  const { buffer, triangles } = toBinarySTL(geom, spec.id || 'part');
+  const { buffer, triangles } = await toBinarySTLWithData(geom, spec, values);
   writeFileSync(outPath, buffer);
   const d = describe(geom);
   console.log(`${spec.name}: ${outPath}`);

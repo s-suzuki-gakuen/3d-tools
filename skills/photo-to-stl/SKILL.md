@@ -35,7 +35,7 @@ description: 壊れた・なくした部品をいろいろな角度から撮っ�
    ```bash
    node scripts/spec-to-stl.mjs part.json 部品名.stl D=12.3 H=8
    ```
-   出力された外形サイズを実測値と見比べて報告し、STLファイルを渡す。default を実測値に更新した part.json も一緒に渡すと、あとで作り直せる。
+   出力された外形サイズを実測値と見比べて報告し、STLファイルを渡す。STLには部品データと寸法が埋め込まれるので、ユーザーはあとでこのSTLを 3D Tools Webアプリの手順3で開けば続きから直せる（Bambu Studio 等で保存し直すと消える、と伝える）。
 
 6. **Bambu Studio の設定を伝える（必ず）**
    ユーザーは Bambu Studio（Bambu Lab、ノズル0.4mm）で印刷する。上のコマンドは `部品名_BambuStudio設定.txt` も作るので、その内容

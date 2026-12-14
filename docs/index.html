@@ -164,6 +164,7 @@
   .ref-strip button.on { border-color: var(--accent); color: var(--accent); }
   .ref-big { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--line); display: block; }
   @media (max-width: 600px) { table.params td.src { grid-column: 2 / -1; } }
+  .pcopy { font-size: 12px; padding: 4px 8px; }
   .more-copy { margin-top: 10px; font-size: 13px; }
   .more-copy summary { font-weight: 600; font-size: 13px; }
   .more-copy .row { margin: 8px 0 4px; }
@@ -174,7 +175,7 @@
 <body>
 <header>
   <h1>3D Tools <span>/</span> 部品複製</h1>
-  <p>壊れた・なくした部品を、いろいろな角度の写真からAIが形を読み取り、3Dプリント用のSTLにします。</p>
+  <p>壊れた・なくした部品を、いろいろな角度の写真からAIが形を読み取り、3Dプリント用のSTLにします。前に作った部品を直すときは、保存したSTLを手順3で開いてください。</p>
 </header>
 
 <main>
@@ -199,32 +200,35 @@
 
   <section id="s2">
     <h2><span class="no">2</span>AI（Gemini / Claude）に写真を送る</h2>
-    <p class="sub">写真の向きを選んだら、ボタンを押してAIのチャットに貼り付けるだけです。<b>依頼文と写真がまとめてコピー</b>されます（写真は番号と向きを書き込んだ1枚の画像になります）。</p>
+    <p class="sub">①で依頼文をコピーしてAIのチャットに貼り付け、②のボタンで<b>写真を1枚ずつ</b>コピーして順に貼り付けてから送ります。</p>
     <label class="memo-label" for="partMemo">部品についてのメモ（任意）</label>
     <input type="text" id="partMemo" class="memo" placeholder="例：洗濯機のフタのヒンジ。片方の爪が折れている。車内で使う など">
     <div class="row">
-      <button id="copyFull" class="primary">依頼文と写真をコピー（通常のAIチャット用）</button>
-      <button id="copyList" class="primary">写真の一覧と写真をコピー（Gem・スキル用）</button>
+      <button id="copyFull" class="primary">① 依頼文をコピー（通常のAIチャット用）</button>
+      <button id="copyList">① 写真の一覧をコピー（Gem・スキル用）</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="copyNext" class="primary" disabled>② 写真をコピー</button>
     </div>
     <details class="more-copy">
-      <summary>うまく貼り付けられないとき</summary>
+      <summary>ほかのコピー方法</summary>
       <div class="row">
-        <button id="copyPhotos">写真だけコピー</button>
-        <button id="copyTextOnly">依頼文だけコピー（写真は自分で添付）</button>
+        <button id="copySheetAll">依頼文と写真をまとめてコピー（写真は1枚の画像に縮小）</button>
+        <button id="copyPhotos">写真をまとめて1枚の画像でコピー</button>
         <button id="saveSheet">まとめた写真を保存</button>
       </div>
-      <p class="muted">貼り付けで文字か写真の片方しか入らないときは、「写真だけコピー」でもう一度貼り付けてください。寸法をより正確に読ませたいときは、「依頼文だけコピー」にして元の写真ファイルを番号の順に添付すると、写真が縮小されずに届きます。</p>
+      <p class="muted">写真カードの「この写真をコピー」でも1枚ずつコピーできます。写真ファイルを直接AIに添付する場合は、番号の順に添付してください。</p>
     </details>
     <p id="aiMsg" class="muted"></p>
   </section>
 
   <section id="s3">
     <h2><span class="no">3</span>AIが作った部品データを貼る</h2>
-    <p class="sub">AIの返事をまるごと（説明文ごと）貼っても大丈夫です。写真を追加してAIが作り直したときも、ここに貼り直します。</p>
+    <p class="sub">AIの返事をまるごと（説明文ごと）貼っても大丈夫です。<b>前に作った部品を直すときは、このツールで保存したSTL</b>（またはJSON）を「保存したSTL・JSONを開く」で開くか、ページに落とすと、保存したときの寸法で続きから直せます。</p>
     <textarea id="specText" placeholder='AIの返事、または { "format": "3d-tools/part@1", ... } を貼り付け'></textarea>
     <div class="row">
       <button id="loadSpec" class="primary">読み込む</button>
-      <label class="btn">保存したJSONを開く<input id="specFile" type="file" accept=".json,application/json" hidden></label>
+      <label class="btn">保存したSTL・JSONを開く<input id="specFile" type="file" accept=".stl,.json,application/json,model/stl" hidden></label>
       <span id="specMsg" class="muted"></span>
     </div>
     <div id="errBox" class="errbox" hidden>
@@ -264,20 +268,22 @@
 
   <section id="s6">
     <h2><span class="no">6</span>STLを書き出す</h2>
-    <p class="sub">STLを Bambu Studio に読み込み、手順5の設定にしてスライス・印刷します。寸法を入れた部品データ(JSON)も保存しておくと、あとで作り直せます（設定メモも入ります）。</p>
+    <p class="sub">STLを Bambu Studio に読み込み、手順5の設定にしてスライス・印刷します。<b>STLの中に寸法と部品データも保存される</b>ので、印刷後に微調整したくなったら、このSTLを手順3で開けば続きから直せます（Bambu Studio など別のソフトで保存し直したSTLには残りません）。</p>
     <div class="row">
       <input type="text" class="fname" id="fname" value="part">
       <button id="dlStl" class="primary" disabled>STLをダウンロード</button>
       <button id="dlSpec" disabled>部品データ(JSON)を保存</button>
       <button id="dlMemo" disabled>設定メモ(.txt)を保存</button>
     </div>
+    <p id="dlMsg" class="muted"></p>
   </section>
 </main>
-<footer>3D Tools 部品複製 v0.5 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></footer>
+<footer>3D Tools 部品複製 v0.6 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></footer>
 
 <script src="vendor.js"></script>
 <script src="geom-worker.js"></script>
 <script src="mesh.js"></script>
+<script src="stl-data.js"></script>
 <script src="print-advice.js"></script>
 <script src="ai-prompt.js"></script>
 <script src="app.js"></script>

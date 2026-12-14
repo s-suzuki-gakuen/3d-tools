@@ -21,6 +21,7 @@ writeFileSync(url('skills/photo-to-stl/references/part-designer.md'), `<!-- ${AU
 copyFileSync(url('tools/spec-to-stl.mjs'), url('skills/photo-to-stl/scripts/spec-to-stl.mjs'));
 copyFileSync(url('docs/mesh.js'), url('skills/photo-to-stl/scripts/mesh.js'));
 copyFileSync(url('docs/print-advice.js'), url('skills/photo-to-stl/scripts/print-advice.js'));
+copyFileSync(url('docs/stl-data.js'), url('skills/photo-to-stl/scripts/stl-data.js'));
 
 // 3. Gemini Gem
 const gem = md + `
@@ -34,4 +35,4 @@ const gem = md + `
 mkdirSync(url('gemini'), { recursive: true });
 writeFileSync(url('gemini/gem-instructions.md'), `<!-- ${AUTO} -->\n\n${gem}`);
 
-console.log('更新: docs/ai-prompt.js, skills/photo-to-stl/references/part-designer.md, skills/photo-to-stl/scripts/{spec-to-stl.mjs,mesh.js,print-advice.js}, gemini/gem-instructions.md');
+console.log('更新: docs/ai-prompt.js, skills/photo-to-stl/references/part-designer.md, skills/photo-to-stl/scripts/{spec-to-stl.mjs,mesh.js,print-advice.js,stl-data.js}, gemini/gem-instructions.md');

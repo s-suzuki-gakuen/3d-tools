@@ -45,7 +45,8 @@
       card.className = 'pcard' + (i === state.activePhoto ? ' active' : '');
       card.innerHTML = `<figure><img alt=""><span class="pno"></span><button class="del" title="削除">×</button></figure>
         <select aria-label="撮った向き"></select>
-        <label class="ruler"><input type="checkbox"> 定規が写っている</label>`;
+        <label class="ruler"><input type="checkbox"> 定規が写っている</label>
+        <button class="pcopy">この写真をコピー</button>`;
       card.querySelector('img').src = ph.url;
       card.querySelector('.pno').textContent = '写真' + (i + 1);
       const sel = card.querySelector('select');
@@ -64,10 +65,12 @@
         renderPhotos();
       });
       card.querySelector('figure').addEventListener('click', () => { state.activePhoto = i; renderPhotos(); });
+      card.querySelector('.pcopy').addEventListener('click', () => copyPhoto(i, $('#aiMsg')));
       box.appendChild(card);
     });
     renderCoverage();
     renderPhotoRef();
+    renderNextButton();
   }
 
   // 写真の充実度（向きの種類と定規の有無で評価）
@@ -198,14 +201,48 @@
   }
 
   async function copyText(text, msgEl) {
-    try { await navigator.clipboard.writeText(text); msgEl.textContent = 'コピーしました。AIのチャットに貼り付け、写真を番号の順に添付して送ってください。'; }
+    try { await navigator.clipboard.writeText(text); msgEl.textContent = 'コピーしました。AIのチャットに貼り付け、写真を番号の順に添付して送ってください。'; return true; }
     catch { $('#specText').value = text; msgEl.textContent = 'コピーできなかったので、手順3の欄に表示しました。全選択してコピーしてください。'; }
   }
 
-  $('#copyFull').addEventListener('click', () => copyWithSheet(fullPrompt(true), $('#aiMsg')));
-  $('#copyList').addEventListener('click', () => copyWithSheet(shortPrompt(true), $('#aiMsg')));
+  // 写真を1枚ずつコピー（元の解像度に近いまま渡せる）
+  const PHOTO_COPY_SIDE = 3072;
+  async function photoPng(i) {
+    const im = await loadImg(state.photos[i].url);
+    const sc = Math.min(1, PHOTO_COPY_SIDE / Math.max(im.naturalWidth, im.naturalHeight));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc);
+    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    return canvasBlob(cv, 'image/png');
+  }
+  async function copyPhoto(i, msgEl) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': photoPng(i) })]);
+      msgEl.textContent = `写真${i + 1}（${state.photos[i].view || '向き不明'}）をコピーしました。AIのチャットに貼り付けてください。`;
+      return true;
+    } catch (e) {
+      msgEl.textContent = 'このブラウザでは写真をコピーできませんでした。写真ファイルを番号の順に添付してください。';
+      return false;
+    }
+  }
+  let nextPhoto = 0;
+  function renderNextButton() {
+    const b = $('#copyNext'), n = state.photos.length;
+    if (nextPhoto >= n) nextPhoto = n ? n : 0;
+    b.disabled = !n;
+    b.textContent = !n ? '② 写真をコピー（手順1で写真を入れてください）'
+      : nextPhoto >= n ? `② 全${n}枚コピーしました（もう一度押すと写真1から）`
+      : `② 写真${nextPhoto + 1}をコピー（${nextPhoto + 1}/${n}枚目）`;
+  }
+  $('#copyNext').addEventListener('click', async () => {
+    if (nextPhoto >= state.photos.length) nextPhoto = 0;
+    if (await copyPhoto(nextPhoto, $('#aiMsg'))) nextPhoto++;
+    renderNextButton();
+  });
+  $('#copyFull').addEventListener('click', () => { nextPhoto = 0; renderNextButton(); copyText(fullPrompt(false), $('#aiMsg')).then(() => { $('#aiMsg').textContent = '依頼文をコピーしました。AIのチャットに貼り付けたら、②で写真を1枚ずつコピーして貼り付けてください。'; }); });
+  $('#copyList').addEventListener('click', () => { nextPhoto = 0; renderNextButton(); copyText(shortPrompt(false), $('#aiMsg')).then(() => { $('#aiMsg').textContent = '写真の一覧をコピーしました。スキル（Gem）のチャットに貼り付けたら、②で写真を1枚ずつコピーして貼り付けてください。'; }); });
+  $('#copySheetAll').addEventListener('click', () => copyWithSheet(fullPrompt(true), $('#aiMsg')));
   $('#copyPhotos').addEventListener('click', () => copyWithSheet(null, $('#aiMsg')));
-  $('#copyTextOnly').addEventListener('click', () => copyText(fullPrompt(false), $('#aiMsg')));
   $('#saveSheet').addEventListener('click', async () => {
     if (!state.photos.length) { $('#aiMsg').textContent = '手順1で写真を入れてください。'; return; }
     const blob = await canvasBlob(await makeSheet(SHEET_SAVE_SIDE), 'image/jpeg', 0.92);
@@ -372,7 +409,8 @@
       if (inp && inp !== source) inp.value = raw;
     });
     if (Number.isFinite(v)) state.values[id] = v;
-    if (p.source === 'measure' && Number.isFinite(v) && !state.measured.has(id)) {
+    // 手で入れた値はすべて「実測済み」として記録（STLに保存すると次回もそう表示される）
+    if (Number.isFinite(v) && !state.measured.has(id)) {
       state.measured.add(id);
       document.querySelectorAll(`[data-id="${id}"]`).forEach(el => el.classList.remove('measure'));
       const src = document.querySelector(`tr[data-id="${id}"] .src`);
@@ -520,13 +558,26 @@
   }
   const baseName = () => ($('#fname').value.trim() || 'part').replace(/[\\/:*?"<>|]+/g, '_');
 
-  $('#dlStl').addEventListener('click', () => {
-    if (!state.tris) return;
-    download(new Blob([toBinarySTL(state.tris, baseName())], { type: 'model/stl' }), baseName() + '.stl');
-  });
-  $('#dlSpec').addEventListener('click', () => {
+  // 今の寸法を default に入れた部品データ（STLへの埋め込み・JSON保存の両方で使う）
+  function currentSpec() {
     const out = JSON.parse(JSON.stringify(state.spec));
     out.params.forEach(p => { p.default = state.values[p.id]; if (state.measured.has(p.id)) p.source = 'measured'; });
+    out.savedAt = new Date().toLocaleString('ja-JP');
+    out.photoViews = state.photos.map((ph, i) => `写真${i + 1}: ${ph.view || '向き不明'}${ph.ruler ? '（定規あり）' : ''}`);
+    return out;
+  }
+
+  // STLには部品データ（寸法・形のプログラム）を埋め込む → あとでSTLを開けば寸法が戻る（stl-data.js）
+  $('#dlStl').addEventListener('click', async () => {
+    if (!state.tris) return;
+    let buf, note = '';
+    try { buf = await window.tools3dStlData.encode(state.tris, JSON.stringify(currentSpec())); }
+    catch (e) { buf = toBinarySTL(state.tris, baseName()); note = '（部品データは埋め込めませんでした: ' + e.message + '）'; }
+    download(new Blob([buf], { type: 'model/stl' }), baseName() + '.stl');
+    $('#dlMsg').textContent = 'STLを保存しました。寸法も中に入っているので、あとでこのSTLを手順3で開けば続きから直せます。' + note;
+  });
+  $('#dlSpec').addEventListener('click', () => {
+    const out = currentSpec();
     if (lastAdvice) out.bambuStudioMemo = memoText();
     download(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), baseName() + '.json');
   });
@@ -537,10 +588,33 @@
   });
 
   // ---------------------------------------------------------------- AIの部品データを読み込む
-  $('#specFile').addEventListener('change', async (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    $('#specText').value = await f.text(); e.target.value = '';
-    loadFromText();
+  // 保存したSTL（部品データ入り）か JSON を開く
+  async function openSavedFile(f) {
+    if (!f) return;
+    if (/\.stl$/i.test(f.name)) {
+      let text = null;
+      try { text = await window.tools3dStlData.decode(await f.arrayBuffer()); }
+      catch (e) { $('#specMsg').textContent = e.message; return; }
+      if (!text) {
+        $('#specMsg').textContent = 'このSTLには部品データが入っていません（3D Tools v0.6 より前に作ったSTLか、別のソフトで保存し直したSTLです）。同じときに保存したJSONがあれば、そちらを開いてください。';
+        return;
+      }
+      $('#specText').value = text;
+      loadFromText(true);
+      return;
+    }
+    $('#specText').value = await f.text();
+    loadFromText(true);
+  }
+  $('#specFile').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; openSavedFile(f); });
+  // ページのどこに STL / JSON を落としても開ける（写真の欄は除く）
+  document.addEventListener('dragover', (e) => { if (!e.target.closest('#drop')) e.preventDefault(); });
+  document.addEventListener('drop', (e) => {
+    if (e.target.closest('#drop')) return;
+    const f = [...(e.dataTransfer.files || [])].find(x => /\.(stl|json)$/i.test(x.name));
+    if (!f) return;
+    e.preventDefault();
+    openSavedFile(f);
   });
   $('#loadSpec').addEventListener('click', loadFromText);
 
@@ -557,7 +631,7 @@
     catch { $('#errMsg').textContent = 'コピーできませんでした。上のエラー文を選択してコピーしてください。'; }
   });
 
-  function loadFromText() {
+  function loadFromText(fromSaved) {
     let txt = $('#specText').value.trim();
     // AIの返答をまるごと貼っても動くように、```json ... ``` や前後の文章を取り除く
     const fence = txt.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -574,7 +648,9 @@
     const errs = validateSpec(spec);
     if (errs.length) { $('#specMsg').textContent = '部品データの形式に問題があります。'; setError('部品データの形式エラー: ' + errs.join(' / ')); return; }
     setError('');
-    $('#specMsg').textContent = '読み込みました: ' + spec.name;
+    $('#specMsg').textContent = fromSaved && spec.savedAt
+      ? `${spec.name}（${spec.savedAt} に保存）を開きました。保存したときの寸法が入っています。`
+      : '読み込みました: ' + spec.name;
     loadSpec(spec);
   }
 
