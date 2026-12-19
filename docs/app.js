@@ -28,12 +28,33 @@
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => addPhotos(e.dataTransfer.files));
 
+  // 写真を続けて入れても番号が入れ替わらないように、前の追加が終わってから次を処理する
+  let photoQueue = Promise.resolve();
   function addPhotos(files) {
+    const list = [...files];   // 選択欄を空にすると files も空になるので、先に控えておく
+    photoQueue = photoQueue.then(() => addPhotosNow(list));
+  }
+
+  async function addPhotosNow(files) {
+    const heic = tools3dHeic, msgEl = $('#photoMsg');
+    const total = files.filter(heic.isHeic).length;
+    const added = [], failed = [], skipped = [];
+    let done = 0;
     for (const f of files) {
-      if (!f.type.startsWith('image/')) continue;
-      state.photos.push({ url: URL.createObjectURL(f), name: f.name, view: '', ruler: true });
+      let img = f;
+      if (heic.isHeic(f)) {
+        // iPhone の写真（HEIC）は、表示できる JPEG に変換してから入れる
+        msgEl.textContent = `iPhoneの写真（HEIC）を変換しています…（${++done}/${total}枚目）`;
+        try { img = await heic.toViewable(f); } catch (e) { console.warn(f.name, e); failed.push(f.name); continue; }
+      } else if (!f.type.startsWith('image/')) { skipped.push(f.name); continue; }
+      added.push({ url: URL.createObjectURL(img), name: f.name, view: '', ruler: true });
     }
+    state.photos.push(...added);
     if (state.activePhoto < 0 && state.photos.length) state.activePhoto = 0;
+    const notes = [];
+    if (failed.length) notes.push(`変換できなかった写真があります: ${failed.join('、')}。JPEGにした写真を入れてください。`);
+    if (skipped.length) notes.push(`写真ではないので入れなかったファイル: ${skipped.join('、')}`);
+    msgEl.textContent = notes.join(' ');
     renderPhotos();
   }
 

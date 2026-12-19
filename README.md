@@ -20,6 +20,7 @@
 
 1. https://s-suzuki-gakuen.github.io/3d-tools/ をブラウザで開く
 2. **写真を撮って入れる**：正面・上面・側面・底面・斜め・細部のアップなど。定規を部品の横に同じ高さで置く。
+   JPEG・PNG のほか、iPhone の標準形式（**HEIC**）もそのまま入れられます（ページの中で JPEG に変換します。数秒かかります）
    写真ごとに向きと「定規が写っている」を選ぶと、**写真の充実度**と、次に撮ると精度が上がる角度が出ます
 3. **AIに送る**：①「依頼文をコピー」（スキル／Gem なら「写真の一覧をコピー」）→ AIのチャットに貼る → ②「写真1をコピー」「写真2をコピー」…と1枚ずつコピーして貼る → 送る
 4. **AIの返事を貼る**：返事をまるごと貼って「読み込む」。エラーが出たら「エラーをAIに伝える文をコピー」でAIに直してもらう
@@ -58,10 +59,13 @@
 │   ├── app.js               写真・寸法入力・3D表示・STL出力の処理
 │   ├── geom-worker.js       AIの形のプログラムを画面から切り離して動かす仕組み（Web Worker）
 │   ├── mesh.js              すき間のないメッシュ化とSTL書き出し（Nodeと共通）
+│   ├── heic.js              iPhoneの写真（HEIC）をJPEGに変換する仕組み（Web Worker）
 │   ├── stl-data.js          STLへの部品データの埋め込み・取り出し（逆引き。Nodeと共通）
 │   ├── print-advice.js      Bambu Studio の設定アドバイス（Nodeと共通）
 │   ├── ai-prompt.js         「AIへの依頼文」（自動生成）
 │   ├── vendor.js            three.js をまとめたもの（自動生成）
+│   ├── vendor-heif.js       libheif（HEICの変換）。HEICの写真を入れたときだけ読み込む（自動生成）
+│   ├── vendor-heif.LICENSE.txt  libheif のライセンス文（自動生成）
 │   └── vendor-jscad.js      JSCAD（形の計算）をまとめたもの。Worker 内だけで使う（自動生成）
 ├── prompts/part-designer.md AIへの指示の元データ（ここを直す）
 ├── skills/photo-to-stl/     Claudeスキル
@@ -123,4 +127,4 @@ node tools/spec-to-stl.mjs examples/cable-clip.json clip.stl d=10   # コマン�
 
 ## ライセンス
 
-MIT
+MIT（`docs/vendor-heif.js` は [libheif](https://github.com/strukturag/libheif) を [libheif-js](https://github.com/catdad-experiments/libheif-js) 1.23.7 から変更せずに入れたもので、LGPL-3.0 です）
