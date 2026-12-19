@@ -663,7 +663,7 @@
   renderPhotos();
   if (location.protocol === 'file:') {
     // 安全のため形の計算を Worker で動かしているので、HTMLファイルを直接開くと計算できない
-    msg('このページはファイルを直接開いても形を計算できません。公開URL（https://…github.io/3d-tools/）か、README の「手元で動かす」の方法で開いてください。', 'err');
+    msg('このページはファイルを直接開いても形を計算できません。公開URL（https://s-suzuki-gakuen.github.io/3d-tools/）か、README の「手元で動かす」の方法で開いてください。', 'err');
   }
 
   // テスト・他ツール用に公開

@@ -28,7 +28,7 @@ const gem = md + `
 
 ## Gemini（スキル／Gem）での補足
 - ここではSTLファイルを直接作らない。部品データJSONを出し、3D Tools のWebアプリで大事な寸法の実測とSTL書き出しをしてもらう
-- WebアプリのURL: https://shimuka517-web.github.io/3d-tools/
+- WebアプリのURL: https://s-suzuki-gakuen.github.io/3d-tools/
 - JSONは必ず1つの \`\`\`json コードブロックにまとめ、途中で省略しない（「...」で略さない）。長くなっても全部出す
 - ユーザーがWebアプリの「エラーをAIに伝える文」を送ってきたら、エラーの原因を直したJSONを全部出し直す
 `;
