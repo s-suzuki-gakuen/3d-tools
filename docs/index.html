@@ -22,6 +22,10 @@
   header h1 { margin: 0; font-size: 22px; letter-spacing: .02em; }
   header h1 span { color: var(--accent); }
   header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .guide-link { display: inline-block; margin-top: 10px; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 8px;
+    background: var(--accent-soft); color: var(--ink); font-size: 14px; text-decoration: none; }
+  .guide-link b { color: var(--accent); text-decoration: underline; }
+  .guide-link:hover { border-color: var(--ink); }
   main { max-width: 1200px; margin: 0 auto; padding: 8px 24px 48px; display: grid; gap: 16px; }
   section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
   h2 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: center; gap: 10px; }
@@ -176,6 +180,8 @@
 <header>
   <h1>3D Tools <span>/</span> 部品複製</h1>
   <p>壊れた・なくした部品を、いろいろな角度の写真からAIが形を読み取り、3Dプリント用のSTLにします。前に作った部品を直すときは、保存したSTLを手順3で開いてください。</p>
+  <!-- 入れた写真が消えないように、別のタブで開く -->
+  <a class="guide-link" href="guide.html" target="_blank" rel="noopener">📖 はじめての方へ：<b>使い方はこちら</b>（画面の画像つき・別のタブで開きます）</a>
 </header>
 
 <main>
@@ -279,16 +285,16 @@
     <p id="dlMsg" class="muted"></p>
   </section>
 </main>
-<footer>3D Tools 部品複製 v0.7.1 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> · HEIC変換 <a href="https://github.com/strukturag/libheif" target="_blank" rel="noopener">libheif</a>（<a href="vendor-heif.LICENSE.txt" target="_blank" rel="noopener">LGPL</a>）</footer>
+<footer>3D Tools 部品複製 v0.7.2 · 形状計算 <a href="https://openjscad.xyz/" target="_blank" rel="noopener">JSCAD</a> · 表示 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> · HEIC変換 <a href="https://github.com/strukturag/libheif" target="_blank" rel="noopener">libheif</a>（<a href="vendor-heif.LICENSE.txt" target="_blank" rel="noopener">LGPL</a>）</footer>
 
 <!-- ?v= は、更新後にブラウザが古いファイルを使い続けないための目印。バージョンを上げたらここも変える -->
-<script src="vendor.js?v=0.7.1"></script>
-<script src="geom-worker.js?v=0.7.1"></script>
-<script src="mesh.js?v=0.7.1"></script>
-<script src="stl-data.js?v=0.7.1"></script>
-<script src="print-advice.js?v=0.7.1"></script>
-<script src="ai-prompt.js?v=0.7.1"></script>
-<script src="heic.js?v=0.7.1"></script>
-<script src="app.js?v=0.7.1"></script>
+<script src="vendor.js?v=0.7.2"></script>
+<script src="geom-worker.js?v=0.7.2"></script>
+<script src="mesh.js?v=0.7.2"></script>
+<script src="stl-data.js?v=0.7.2"></script>
+<script src="print-advice.js?v=0.7.2"></script>
+<script src="ai-prompt.js?v=0.7.2"></script>
+<script src="heic.js?v=0.7.2"></script>
+<script src="app.js?v=0.7.2"></script>
 </body>
 </html>

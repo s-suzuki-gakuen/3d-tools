@@ -2,6 +2,8 @@
 
 **Webアプリ（部品複製）: https://s-suzuki-gakuen.github.io/3d-tools/**
 
+職員向けの使い方ガイド（画面の画像つき）: https://s-suzuki-gakuen.github.io/3d-tools/guide.html
+
 3Dプリントまわりの自作ツール集です。最初のツールは **部品複製**：壊れた部品・なくしたパーツを **いろいろな角度から撮った写真** からAIが形と寸法を読み取り、3Dプリント用の **STL** と **Bambu Studio の印刷設定メモ** にします。
 
 **写真が多く、角度がそろっているほど正確になります。** 寸法は写真に写した定規から推定し、穴やはめ合いなど大事な寸法だけ実測します。
@@ -56,6 +58,7 @@
 3d-tools/
 ├── docs/                    Webアプリ本体（GitHub Pages で公開するフォルダ）
 │   ├── index.html           画面
+│   ├── guide.html           職員向けの使い方ガイド（画像は guide-img/）
 │   ├── app.js               写真・寸法入力・3D表示・STL出力の処理
 │   ├── geom-worker.js       AIの形のプログラムを画面から切り離して動かす仕組み（Web Worker）
 │   ├── mesh.js              すき間のないメッシュ化とSTL書き出し（Nodeと共通）

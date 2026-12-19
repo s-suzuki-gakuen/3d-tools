@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- セキュリティ設定（CSP）: 画像とこのページの中の見た目の設定だけを使う。プログラムは動かさず、外部への通信もしない -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部品複製ツール 使い方ガイド</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#1d1f22,#eceef0);--sub:light-dark(#555a61,#b4b9bf);--acc:#d9531e;--accbg:light-dark(#fdf0ea,#3a2219);--line:light-dark(#e3e5e8,#30343a);--panel:light-dark(#f5f6f7,#1e2125);--red:#dc1e1e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+a{color:var(--acc)}
+header{background:var(--acc);color:#fff;padding:40px 16px 34px}
+.w{max-width:1000px;margin:0 auto;padding:0 16px}
+header .w{padding:0}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0 0 12px;font-weight:900}
+header p{margin:0;font-size:18px;max-width:46em}
+.url{display:inline-block;margin-top:16px;background:#fff;color:#1d1f22;border-radius:8px;padding:8px 14px;font-weight:700;word-break:break-all}
+.url a{color:#b23f10}
+header .tab{font-size:15px;margin-top:10px}
+nav a.go{background:var(--acc);color:#fff;font-weight:700}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:8px 16px;max-width:1000px;margin:0 auto;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:15px;padding:6px 12px;border-radius:999px;background:var(--panel)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:28px 0 8px;padding:0;list-style:none}
+.flow li{background:var(--panel);border-radius:10px;padding:12px 14px;font-weight:700;line-height:1.4}
+.flow b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;margin-right:8px;font-size:16px}
+.flow span{display:block;font-weight:400;font-size:14px;color:var(--sub);margin-top:4px}
+section{padding:36px 0 8px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.3;margin:0 0 14px;display:flex;align-items:center;gap:12px}
+h2 .n{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px}
+h3{font-size:20px;margin:26px 0 8px}
+ol.do{padding-left:1.4em}
+ol.do li{margin:6px 0}
+.btn{display:inline-block;border:1.5px solid var(--acc);color:var(--acc);border-radius:6px;padding:0 8px;font-weight:700;font-size:.95em;line-height:1.7;white-space:nowrap}
+.btn.f{background:var(--acc);color:#fff}
+.key{display:inline-block;border:1px solid var(--sub);border-bottom-width:3px;border-radius:5px;padding:0 6px;font-size:.9em;font-weight:700}
+figure{margin:16px 0 22px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:15px;color:var(--sub);margin-top:6px}
+.big{background:var(--accbg);border-left:6px solid var(--acc);border-radius:8px;padding:18px 20px;margin:24px 0}
+.big h3{margin:0 0 8px;font-size:22px}
+.big .must{font-size:clamp(20px,3vw,26px);font-weight:900;line-height:1.5}
+.big .must em{font-style:normal;color:var(--acc)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.ok,.ng{font-weight:700;border-radius:6px;padding:2px 10px;color:#fff;font-size:15px}
+.ok{background:#2f7d43}.ng{background:var(--red)}
+.note{background:var(--panel);border-radius:8px;padding:14px 18px;margin:16px 0;font-size:16px}
+.note b{color:var(--acc)}
+.pend{border:2px dashed var(--sub);border-radius:8px;padding:12px 16px;color:var(--sub);font-size:15px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:10px 0 20px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--sub);font-weight:700}
+.tag{display:inline-block;border-radius:999px;padding:0 10px;font-size:13px;font-weight:700}
+.t-o{background:#d9531e;color:#fff}.t-b{background:#e4ecfa;color:#2a4f8f}
+footer{padding:28px 0 48px;color:var(--sub);font-size:14px}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--sub);font-size:13px}.stack td:empty{display:none}}
+@media print{nav{display:none}section{break-inside:auto}figure{break-inside:avoid}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>部品複製ツール<br>使い方ガイド</h1>
+<p>壊れた部品やなくした部品を、写真からAIに読み取らせて、3Dプリンター用のデータ（STLファイル）にするツールです。画面の<b>赤い枠と番号のところを順番に押せば</b>、だれでも使えます。</p>
+<div class="url"><a href="./">→ ツールを開く（https://s-suzuki-gakuen.github.io/3d-tools/）</a></div>
+<p class="tab">作業の途中で見に来たときは、開いたままのツールのタブに戻ってください（入れた写真が残っています）。</p>
+</div></header>
+
+<nav><div class="scroll">
+<a class="go" href="./">ツールを開く</a><a href="#prep">準備</a><a href="#gemini">Geminiの設定</a><a href="#s1">1 写真</a><a href="#s2">2 AIに送る</a><a href="#s3">3 貼る</a><a href="#s4">4 測る</a><a href="#s5">5 設定</a><a href="#s6">6 保存</a><a href="#trouble">困ったとき</a><a href="#reverse">逆引き</a>
+</div></nav>
+
+<main class="w">
+
+<ul class="flow">
+<li><b>1</b>写真を撮る<span>定規といっしょに色々な向きから</span></li>
+<li><b>2</b>AIに送る<span>Geminiに依頼文と写真を貼る</span></li>
+<li><b>3</b>返事を貼る<span>AIの返事をツールに貼る</span></li>
+<li><b>4</b>寸法を測る<span>オレンジの寸法をノギスで</span></li>
+<li><b>5</b>設定を見る<span>Bambu Studioのおすすめ設定</span></li>
+<li><b>6</b>STLを保存<span>3Dプリンターで印刷</span></li>
+</ul>
+
+<section id="prep">
+<h2>はじめに用意するもの</h2>
+<ul>
+<li><b>パソコン</b>（インターネットにつながっていて、ブラウザでツールのアドレスが開けるもの）</li>
+<li><b>コピーしたい部品</b>（折れている場合は、折れた部品と、取り付ける相手側の部品も）</li>
+<li><b>定規</b>（写真に写して、大きさの目安にします）と<b>ノギス</b>（細かい寸法を測ります）</li>
+<li><b>白い紙</b>など、部品と違う色の無地の背景</li>
+<li><b>学校のGoogleアカウント</b>（Geminiを使うため）</li>
+</ul>
+<div class="note">写真はツールの中だけで使われ、ツールからどこかへ送られることはありません。ただし手順2では写真を<b>Gemini（AI）に送ります</b>。人の顔や名札などが写らないように撮ってください。</div>
+</section>
+
+<section id="gemini">
+<h2>Geminiの設定（必ず守ってください）</h2>
+<div class="big">
+<h3>AIは次の設定で使います</h3>
+<div class="must">モデル：<em>4 neon</em>　／　思考プラン：<em>「高」</em></div>
+<p style="margin:10px 0 0">思考プランを低くすると、部品の形がくずれやすくなります（下の比較を見てください）。毎回、送る前に「4 neon」と「高」になっているか確かめてください。</p>
+</div>
+<div class="two">
+<figure><img src="guide-img/ex-good.png" alt="うまくできた例。L字型のブロック部品が正しい形で3D表示されている"><figcaption><span class="ok">うまくできた例</span>　形も寸法図もきれいに出ています。</figcaption></figure>
+<figure><img src="guide-img/ex-low.png" alt="思考プランを一番低くした例。部品の形がくずれて、円柱が宙に浮いている"><figcaption><span class="ng">思考プランを一番低くした例</span>　円柱が宙に浮くなど、形がくずれています。</figcaption></figure>
+</div>
+<h3>Geminiの開き方と設定のしかた</h3>
+<ol class="do">
+<li>ブラウザで新しいタブを開き、<b>gemini.google.com</b> を開きます。</li>
+<li>学校のGoogleアカウントでログインしていることを確かめます。</li>
+<li>新しいチャットで始めます（前の部品の話が残っていると、まちがえやすくなります）。</li>
+</ol>
+<figure><img src="guide-img/gem-1.png" alt="Geminiを開いたすぐの画面。入力欄の右にあるNeonのボタンに赤い枠と番号1"><figcaption>① Geminiを開いたら、入力欄の右にある <span class="btn">Neon ⌄</span> を押します。</figcaption></figure>
+<figure><img src="guide-img/gem-2.png" alt="モデルと思考レベルを選ぶメニュー。4 Neon、思考レベル、高に赤い枠と番号"><figcaption>② 出てきたメニューで<b>「詳細な分析　4 Neon」</b>を選びます。<br>③ 一番下の<b>「思考レベル」</b>にマウスを合わせます。<br>④ 右に出たメニューで<b>「高　徹底的に詳しく」</b>を選びます。<br>✓ 入力欄の右が<b>「Neon 高」</b>になっていれば準備完了です。</figcaption></figure>
+<div class="note">Geminiの画面では「思考プラン」は<b>「思考レベル」</b>という名前で出ています。</div>
+</section>
+
+<section id="s1">
+<h2><span class="n">1</span>写真を撮って、ツールに入れる</h2>
+<h3>上手な撮り方</h3>
+<ul>
+<li><b>定規を部品のすぐ横に、部品と同じ高さで置く</b>（目盛りが寸法の基準になります）</li>
+<li>正面・上面・側面・底面は<b>真正面・真上から</b>撮る。少し離れてズームすると、ゆがみが減ります。</li>
+<li>白い紙など無地の背景の上で、影が少ない明るい場所で撮る。</li>
+<li>穴・爪・はめ合いの部分は<b>アップでも</b>撮る。折れた部品は、折れ口と相手側の部品も撮る。</li>
+</ul>
+<h3>ツールに写真を入れる</h3>
+<figure><img src="guide-img/s1-upload.png" alt="手順1の画面。点線の枠に赤い枠と番号1"><figcaption>① 点線の枠を押して、撮った写真を選びます（何枚でもまとめて選べます）。<br><b>ドラッグ＆ドロップでも入れられます。</b>パソコンのフォルダにある写真をマウスでつかんで、この点線の枠の上で離してください。</figcaption></figure>
+<div class="note"><b>iPhoneで撮った写真（HEIC形式）もそのまま入れられます。</b>ツールの中で自動でJPEGに変換するので、並ぶまで数秒かかります。<br><b>Googleフォトから何枚かまとめて保存すると、ZIPファイル</b>（写真を1つに固めたもの）になります。ZIPのままでは入れられません。ZIPを右クリックして「すべて展開」を押し、出てきたフォルダの中の写真を入れてください。</div>
+<figure><img src="guide-img/s1-views.png" alt="写真を4枚入れた画面。向きの選択、定規のチェック、充実度に赤い枠"><figcaption>② 写真ごとに「上面」「右側面」など、<b>撮った向き</b>を選びます。<br>③ 定規が写っている写真は「定規が写っている」にチェックを入れます。<br>④ 「写真の充実度」が<b>「ふつう」以上</b>になるようにします。下に出る「次に撮ると精度が上がる写真」を足すと、さらに正確になります。</figcaption></figure>
+<div class="note">写真をまちがえたときは、写真の右上の <span class="key">×</span> で消せます。</div>
+<h3>くわしい写真を足すと、できる形もくわしくなります</h3>
+<p>同じ部品で、写真4枚のときと、<b>裏側を近くから撮った写真を1枚足した5枚</b>のときを比べました。足した1枚に写った細かいところまで、AIが形にしてくれます。</p>
+<div class="two">
+<figure><img src="guide-img/ex-step1-4.png" alt="写真4枚を入れた手順1の画面"><figcaption>写真4枚（上面・右側面・背面・斜め）</figcaption></figure>
+<figure><img src="guide-img/ex-step1-5.png" alt="写真5枚を入れた手順1の画面。5枚目は裏側のアップ"><figcaption>写真5枚（4枚＋<b>裏側のアップ</b>）</figcaption></figure>
+</div>
+<div class="two">
+<figure><img src="guide-img/ex-4.png" alt="写真4枚でできた形。裏側のくぼみは四角い穴だけ"><figcaption><b>4枚のとき：</b>裏側のくぼみは、ただの四角い穴になっています。</figcaption></figure>
+<figure><img src="guide-img/ex-good.png" alt="写真5枚でできた形。くぼみの中の小さな出っぱりまで出ている"><figcaption><b>5枚のとき：</b>くぼみの中の小さな出っぱりまで、形に出ています。</figcaption></figure>
+</div>
+<p><b>穴の中・爪・裏側など、細かいところは近くからもう1枚撮って足してください。</b>写真がくわしいほど、本物に近い形になります。</p>
+</section>
+
+<section id="s2">
+<h2><span class="n">2</span>Geminiに依頼文と写真を送る</h2>
+<p>ツールとGeminiを<b>2つのタブ</b>で開いて、行ったり来たりします。</p>
+<figure><img src="guide-img/s2-copy.png" alt="手順2の画面。依頼文をコピーのボタンに番号1、写真をコピーのボタンに番号2"><figcaption>ツールの手順2の画面</figcaption></figure>
+<ol class="do">
+<li>（してもしなくてもよい）「部品についてのメモ」に、何の部品か、どこが壊れているかを書きます。例：洗濯機のフタのヒンジ。片方の爪が折れている。</li>
+<li>ツールで <span class="btn f">① 依頼文をコピー（通常のAIチャット用）</span> を押します。</li>
+<li>Geminiのタブに切りかえ、入力欄を押して <span class="key">Ctrl</span>＋<span class="key">V</span> で貼り付けます。<b>まだ送信しません。</b></li>
+<li>ツールに戻り、<span class="btn f">② 写真1をコピー（1/4枚目）</span> を押します。</li>
+<li>Geminiの入力欄に <span class="key">Ctrl</span>＋<span class="key">V</span> で貼り付けます。</li>
+<li>ツールに戻ると、ボタンが <span class="btn f">② 写真2をコピー（2/4枚目）</span> に変わっています。もう一度押して、Geminiに貼り付けます。<b>写真の枚数だけくりかえします。</b></li>
+<li>全部の写真を貼り終えたら、Geminiの「4 neon」「高」を確かめてから<b>送信</b>します。</li>
+<li>Geminiの返事が全部出るまで待ちます。返事を<b>まるごとコピー</b>します（説明文も入っていてかまいません）。<b>Geminiのコピーボタンでは最後までコピーされないことがよくあります。</b>そのときは<a href="#copy">こちら</a>のやり方でコピーしてください。</li>
+</ol>
+<div class="note">ボタンの下に「写真1（上面）をコピーしました。AIのチャットに貼り付けてください。」のように、今なにをコピーしたかが出ます。迷ったらここを見てください。<br>白いボタン <span class="btn">① 写真の一覧をコピー（Gem・スキル用）</span> は、部品複製用のGem（スキル）を使うときだけのものです。ふだんは使いません。</div>
+</section>
+
+<section id="s3">
+<h2><span class="n">3</span>AIの返事をツールに貼る</h2>
+<figure><img src="guide-img/s3-paste.png" alt="手順3の画面。貼り付け欄に番号1、読み込むボタンに番号2"><figcaption>① 大きな四角の欄を押して、Geminiの返事を <span class="key">Ctrl</span>＋<span class="key">V</span> で貼り付けます。<br>② <span class="btn f">読み込む</span> を押します。</figcaption></figure>
+<p>うまく読み込めると「読み込みました：（部品の名前）」と出て、下に寸法図と3Dの形が出ます。赤いエラーが出たときは<a href="#trouble">困ったとき</a>を見てください。</p>
+</section>
+
+<section id="s4">
+<h2><span class="n">4</span>大事な寸法を測って入れる</h2>
+<p>AIは写真から寸法を読み取りますが、写真だけではわからない寸法もあります。それが<b>オレンジ色の「要実測」</b>です。ここだけは必ずノギスで測って、数字を入れ直してください。</p>
+<figure><img src="guide-img/s4-drawing.png" alt="寸法図。オレンジ色の寸法の欄に赤い枠とびっくりマーク"><figcaption><b>！</b> オレンジ色の欄が「要実測」の寸法です。欄を押して、ノギスで測った数字（mm）を入れます。<br><b>P</b> 写真のボタンを押すと、撮った写真と見比べられます。</figcaption></figure>
+<figure><img src="guide-img/s4-table.png" alt="寸法の表。要実測の3行に赤い枠"><figcaption>図の下の表でも同じ寸法を直せます。「測り方・推定の根拠」に、どこを測ればよいかが書いてあります。</figcaption></figure>
+<table class="stack">
+<thead><tr><th>表示</th><th>意味</th><th>すること</th></tr></thead>
+<tbody>
+<tr><td data-l="表示"><span class="tag t-o">要実測</span></td><td data-l="意味">写真ではわからない寸法</td><td data-l="すること">必ずノギスで測って入れる</td></tr>
+<tr><td data-l="表示"><span class="tag t-b">写真から推定（確度 中）</span></td><td data-l="意味">AIが写真から読み取った寸法</td><td data-l="すること">大事な寸法はノギスで確かめて直す</td></tr>
+</tbody></table>
+<div class="big"><h3>青い枠の寸法も、正確とはかぎりません</h3><p style="margin:0">青い枠は、AIが写真から読み取った<b>おおよその値</b>です。大きくずれていることもよくあります。ほかの部品とはまる部分や、大きさが大事な寸法は、<b>青い枠でもノギスで測って</b>確かめてください。</p></div>
+<figure><img src="guide-img/ex-good.png" alt="寸法図の右に3Dの形が表示されている画面"><figcaption>右側の「3Dプレビュー」に形が出ます。マウスで<b>ドラッグすると回転</b>、<b>ホイールで拡大</b>できます。寸法を変えると、形もすぐ変わります。（参考シートの画面）</figcaption></figure>
+<p class="note" style="font-size:15px">このガイドの手順3・4の画面は、ツールに付いている見本データ（つまみ）を使っています。</p>
+</section>
+
+<section id="s5">
+<h2><span class="n">5</span>Bambu Studioの設定を確かめる</h2>
+<figure><img src="guide-img/s56.png" alt="手順5と6の画面。設定メモをコピーに番号5、STLをダウンロードに番号6"><figcaption>上が手順5、下が手順6です。</figcaption></figure>
+<p>形ができると、手順5に<b>Bambu Studioで変えるとよい設定</b>の表が出ます（ノズル0.4mm・標準の設定が前提です）。</p>
+<ol class="do">
+<li>表を見て、Bambu Studioで変える設定を確かめます。</li>
+<li><span class="btn">設定メモをコピー</span>（番号5）を押すと、設定の内容をメモ帳などに貼り付けられます。</li>
+</ol>
+</section>
+
+<section id="s6">
+<h2><span class="n">6</span>STLを保存して印刷する</h2>
+<ol class="do">
+<li>「名」の欄に、ファイルの名前を入れます（例：sentakuki-hinge）。</li>
+<li><span class="btn f">STLをダウンロード</span>（番号6）を押します。パソコンの「ダウンロード」フォルダにSTLファイルが保存されます。</li>
+<li>Bambu Studioを開いて、保存したSTLファイルを読み込みます。</li>
+<li>手順5の設定にしてから、スライスして印刷します。</li>
+</ol>
+<div class="note">ボタンが薄い色のときは押せません。手順3・4が終わって形ができると、濃いオレンジになって押せるようになります。<br>印刷して少し合わなかったときは、<a href="#reverse">逆引き</a>で寸法を直して作り直せます。</div>
+</section>
+
+<section id="trouble">
+<h2>困ったとき</h2>
+<div class="big" id="copy"><h3>いちばん多い失敗：Geminiの返事が最後までコピーできていない</h3><p style="margin:0 0 8px">Geminiが出したコードの<b>コピーボタン（コピーのマーク）を押しても、最後までコピーされないことがよくあります。</b>手順3で読み込めない、エラーが出るときは、まずこれを疑ってください。</p><p style="margin:0 0 4px"><b>手でコピーするやり方</b></p><ol class="do" style="margin:0"><li>Geminiの返事の<b>いちばん最初の文字</b>の前にマウスを置きます。</li><li>マウスのボタンを押したまま、返事の<b>いちばん最後の文字</b>までドラッグします（下までスクロールしながら）。</li><li>色が付いた（選ばれた）ら <span class="key">Ctrl</span>＋<span class="key">C</span> でコピーします。</li><li>ツールの手順3の欄に <span class="key">Ctrl</span>＋<span class="key">V</span> で貼り付けて、「読み込む」を押します。</li></ol></div>
+<figure><img src="guide-img/s-error.png" alt="赤いエラーの表示と、エラーをAIに伝える文をコピーのボタン"><figcaption>読み込んだときに赤いエラーが出た画面</figcaption></figure>
+<table class="stack">
+<thead><tr><th>こんなとき</th><th>こうする</th></tr></thead>
+<tbody>
+<tr><td data-l="こんなとき">写真を入れても何も起きない</td><td data-l="こうする">ブラウザに古い画面が残っていることがあります。<span class="key">Ctrl</span>＋<span class="key">F5</span> でページを読み込み直してから、もう一度写真を入れてください（入れてあった写真は消えます）。</td></tr>
+<tr><td data-l="こんなとき">「変換できなかった写真があります」と出た</td><td data-l="こうする">写真のファイルが壊れているか、対応していない形式です。写真を保存し直すか、JPEG形式にしてから入れてください。</td></tr>
+<tr><td data-l="こんなとき">「ZIPファイルはそのままでは入れられません」と出た</td><td data-l="こうする">ZIPを右クリックして「すべて展開」を押し、中の写真を入れてください。</td></tr>
+<tr><td data-l="こんなとき">手順3で赤いエラーが出た</td><td data-l="こうする"><span class="btn">エラーをAIに伝える文をコピー</span> を押し、<b>同じGeminiのチャット</b>に貼って送ります。新しい返事を手順3に貼り直して「読み込む」を押します。</td></tr>
+<tr><td data-l="こんなとき">形がおかしい・くずれている</td><td data-l="こうする">Geminiが「4 neon」「高」になっているか確かめます。写真を足して（とくにアップや底面）、新しいチャットで手順2からやり直します。</td></tr>
+<tr><td data-l="こんなとき">3Dプレビューが黒いままで、赤いエラーが出る</td><td data-l="こうする">このツールはパソコンの画面表示の機能で3Dを描きます。Google Chromeなどの新しいブラウザで開き直してください。それでも出ないときは担当者に聞いてください。</td></tr>
+<tr><td data-l="こんなとき">ボタンが薄い色で押せない</td><td data-l="こうする">前の手順が終わっていません。写真を入れる（手順1）、依頼文をコピーする（手順2）、読み込む（手順3）の順に進めてください。</td></tr>
+<tr><td data-l="こんなとき">貼り付けができない</td><td data-l="こうする">コピーのボタンを押したあと、Geminiの入力欄を一度押してから <span class="key">Ctrl</span>＋<span class="key">V</span> を押します。</td></tr>
+<tr><td data-l="こんなとき">印刷したら穴がきつい・ゆるい</td><td data-l="こうする"><a href="#reverse">逆引き</a>で保存したSTLを開き、その寸法を少し変えて作り直します。</td></tr>
+</tbody></table>
+</section>
+
+<section id="reverse">
+<h2>逆引き：前に作った部品を直す</h2>
+<p>このツールで保存したSTLには、作ったときの寸法と部品データが入っています。印刷してみて少し合わなかったときは、写真を撮り直さなくても、寸法だけ直して作り直せます。</p>
+<figure><img src="guide-img/s-reverse.png" alt="手順3の画面。保存したSTL・JSONを開くボタンに赤い枠"><figcaption>手順3の <span class="btn">保存したSTL・JSONを開く</span> を押して、前に保存したSTLを選びます（STLを画面にドラッグ＆ドロップしても開けます）。</figcaption></figure>
+<ol class="do">
+<li>保存したSTLを開くと、そのときの寸法で手順4が出ます。</li>
+<li>合わなかった寸法を直します（例：穴がきついときは、すき間を少し大きく）。</li>
+<li>手順6でSTLをダウンロードして、もう一度印刷します。</li>
+</ol>
+<div class="note">Bambu Studioなど、ほかのソフトで保存し直したSTLには寸法が残らないので、逆引きはできません。手順6でこのツールから保存したSTLを取っておいてください。</div>
+</section>
+
+<footer><p><a href="./">→ ツールを開く</a></p>説明は 3D Tools 部品複製 v0.7.2（2026年12月）に合わせています。画面の画像は v0.6 のもので、文字が少し違うところがあります。手順3〜6の画面例はツール付属の見本データ、写真の例、写真の枚数と思考プランの比較画像、Geminiの画面は参考シート「3d-tools」から使っています。</footer>
+</main>
+</body>
+</html>
