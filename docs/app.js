@@ -53,6 +53,8 @@
     if (state.activePhoto < 0 && state.photos.length) state.activePhoto = 0;
     const notes = [];
     if (failed.length) notes.push(`変換できなかった写真があります: ${failed.join('、')}。JPEGにした写真を入れてください。`);
+    // Google フォトで複数の写真をまとめてダウンロードすると ZIP になる
+    if (skipped.some(n => /\.zip$/i.test(n))) notes.push('ZIPファイルはそのままでは入れられません。ZIPを右クリック→「すべて展開」をしてから、中の写真を入れてください。');
     if (skipped.length) notes.push(`写真ではないので入れなかったファイル: ${skipped.join('、')}`);
     msgEl.textContent = notes.join(' ');
     renderPhotos();
