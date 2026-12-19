@@ -32,6 +32,11 @@
   let photoQueue = Promise.resolve();
   function addPhotos(files) {
     const list = [...files];   // 選択欄を空にすると files も空になるので、先に控えておく
+    if (!list.length) {
+      // ZIP の中を開いたままドラッグしたときなどは、ブラウザにファイルが渡らない
+      $('#photoMsg').textContent = 'ファイルを受け取れませんでした。ZIPの中の写真は「すべて展開」してから、ほかの写真は一度デスクトップなどに保存してから入れてください。';
+      return;
+    }
     photoQueue = photoQueue.then(() => addPhotosNow(list));
   }
 
@@ -45,7 +50,7 @@
       if (heic.isHeic(f)) {
         // iPhone の写真（HEIC）は、表示できる JPEG に変換してから入れる
         msgEl.textContent = `iPhoneの写真（HEIC）を変換しています…（${++done}/${total}枚目）`;
-        try { img = await heic.toViewable(f); } catch (e) { console.warn(f.name, e); failed.push(f.name); continue; }
+        try { img = await heic.toViewable(f); } catch (e) { console.warn(f.name, e); failed.push(`${f.name}（${e.message}）`); continue; }
       } else if (!f.type.startsWith('image/')) { skipped.push(f.name); continue; }
       added.push({ url: URL.createObjectURL(img), name: f.name, view: '', ruler: true });
     }
