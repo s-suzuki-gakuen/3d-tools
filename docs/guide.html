@@ -72,7 +72,7 @@ footer{padding:28px 0 48px;color:var(--sub);font-size:14px}
 </div></header>
 
 <nav><div class="scroll">
-<a class="go" href="./">ツールを開く</a><a href="#prep">準備</a><a href="#gemini">Geminiの設定</a><a href="#s1">1 写真</a><a href="#s2">2 AIに送る</a><a href="#s3">3 貼る</a><a href="#s4">4 測る</a><a href="#s5">5 設定</a><a href="#s6">6 保存</a><a href="#trouble">困ったとき</a><a href="#reverse">逆引き</a>
+<a class="go" href="./">ツールを開く</a><a href="#prep">準備</a><a href="#gemini">Geminiの設定</a><a href="#s1">1 写真</a><a href="#diag">★斜めの写真</a><a href="#s2">2 AIに送る</a><a href="#s3">3 貼る</a><a href="#s4">4 測る</a><a href="#s5">5 設定</a><a href="#s6">6 保存</a><a href="#trouble">困ったとき</a><a href="#reverse">逆引き</a>
 </div></nav>
 
 <main class="w">
@@ -129,6 +129,9 @@ footer{padding:28px 0 48px;color:var(--sub);font-size:14px}
 <li>白い紙など無地の背景の上で、影が少ない明るい場所で撮る。</li>
 <li>穴・爪・はめ合いの部分は<b>アップでも</b>撮る。折れた部品は、折れ口と相手側の部品も撮る。</li>
 </ul>
+<div class="big" id="diag"><h3>★ おすすめ：斜めからの写真も1〜2枚足してください</h3>
+<p style="margin:0 0 6px">真正面・真上からの写真だけだと、AIは部品の<b>立体のつながり</b>（段差がどこでつながるか、軸や割れ目がどこまで続くか）をつかみにくくなります。<b>斜め上から部品全体が見える写真</b>を足すと、できる形の完成度がぐっと上がります。</p>
+<p style="margin:0">ツールでは、その写真の向きに<b>「斜め」</b>を選んでください。下の<a href="#example">ピンの例</a>も、斜めの写真2枚を入れて作りました。</p></div>
 <h3>ツールに写真を入れる</h3>
 <figure><img src="guide-img/s1-upload.png" alt="手順1の画面。点線の枠に赤い枠と番号1"><figcaption>① 点線の枠を押して、撮った写真を選びます（何枚でもまとめて選べます）。<br><b>ドラッグ＆ドロップでも入れられます。</b>パソコンのフォルダにある写真をマウスでつかんで、この点線の枠の上で離してください。</figcaption></figure>
 <div class="note"><b>iPhoneで撮った写真（HEIC形式）もそのまま入れられます。</b>ツールの中で自動でJPEGに変換するので、並ぶまで数秒かかります。<br><b>Googleフォトから何枚かまとめて保存すると、ZIPファイル</b>（写真を1つに固めたもの）になります。ZIPのままでは入れられません。ZIPを右クリックして「すべて展開」を押し、出てきたフォルダの中の写真を入れてください。</div>
@@ -243,7 +246,7 @@ footer{padding:28px 0 48px;color:var(--sub);font-size:14px}
 <div class="note">Bambu Studioなど、ほかのソフトで保存し直したSTLには寸法が残らないので、逆引きはできません。手順6でこのツールから保存したSTLを取っておいてください。</div>
 </section>
 
-<footer><p><a href="./">→ ツールを開く</a></p>説明は 3D Tools 部品複製 v0.7.2（2026年12月）に合わせています。画面の画像は v0.6 のもので、文字が少し違うところがあります。手順3〜6の画面例はツール付属の見本データ、写真の例、写真の枚数と思考プランの比較画像、Geminiの画面は参考シート「3d-tools」から使っています。</footer>
+<footer><p><a href="./">→ ツールを開く</a></p>説明は 3D Tools 部品複製 v0.7.3（2026年12月）に合わせています。画面の画像は v0.6 のもので、文字が少し違うところがあります。手順3〜6の画面例はツール付属の見本データ、写真の例、写真の枚数と思考プランの比較画像、Geminiの画面は参考シート「3d-tools」から使っています。</footer>
 </main>
 </body>
 </html>

@@ -111,11 +111,11 @@
     if (!ruler) score = Math.min(score, 3);
     const want = [];
     const need = (v, why) => { if (!views.has(v)) want.push(`${v}（${why}）`); };
+    need('斜め', '立体のつながり。★おすすめ：あると完成度が上がります');
     need('正面', '全体の形');
     need('上面', '奥行きと穴の位置');
     if (!sides) want.push('側面（左右どちらか。高さと段差）');
     need('底面', '裏側・穴が貫通しているか');
-    need('斜め', '立体のつながり');
     need('細部のアップ', '穴・爪・はめ合い部分');
     if (sides && !(views.has('左側面') && views.has('右側面'))) want.push('反対側の側面（左右で形が違うとき）');
     need('背面', '正面と形が違うとき');
@@ -143,7 +143,7 @@
     if (!items.length) { const li = document.createElement('li'); li.textContent = '主な向きがそろっています。はめ合い部分のアップがあればさらに確実です。'; ul.appendChild(li); }
     else {
       const li0 = document.createElement('li'); li0.className = 'lead'; li0.textContent = '次に撮ると精度が上がる写真:'; ul.appendChild(li0);
-      for (const w of items) { const li = document.createElement('li'); li.textContent = w; ul.appendChild(li); }
+      for (const w of items) { const li = document.createElement('li'); li.textContent = w; if (w.startsWith('斜め')) li.className = 'reco'; ul.appendChild(li); }
     }
   }
 

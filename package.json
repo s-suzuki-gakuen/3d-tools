@@ -1,6 +1,6 @@
 {
   "name": "3d-tools",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "3Dプリント用の自作ツール集。部品複製: いろいろな角度の写真からAIが形と寸法を読み取り、部品のSTLとBambu Studio設定メモを作る",
   "scripts": {
     "build:vendor": "esbuild tools/vendor-entry.js --bundle --minify --format=iife --outfile=docs/vendor.js && esbuild tools/vendor-jscad-entry.js --bundle --minify --format=iife --outfile=docs/vendor-jscad.js && node tools/copy-heif.mjs",
